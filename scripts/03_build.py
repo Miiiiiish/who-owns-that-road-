@@ -143,8 +143,16 @@ def build_council(council, lga, lga_codes, roads, dtp):
                  "Run 02_inspect.py and update ROAD_NAME_FIELDS in config.py.")
     r["name"] = (r[name_field].fillna("").astype(str).str.strip()
                  .replace({"": "Unnamed road", "Unnamed": "Unnamed road"}))
+    # Suburb, for the prefilled report. Vicmap stores the locality on each side
+    # of the road (CHECKED: left_locality / right_locality); use the left, else the right.
+    suburb = pd.Series("", index=r.index)
+    for col in ("right_locality", "left_locality"):
+        if col in r.columns:
+            v = r[col].fillna("").astype(str).str.strip()
+            suburb = v.where(v != "", suburb)
     out = gpd.GeoDataFrame({
         "name": r["name"],
+        "suburb": suburb.str.title(),
         "manager": r["manager"],
         "share": r["state_share"].round(2),
         "check": r["check"],

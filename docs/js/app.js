@@ -4,7 +4,8 @@
   What happens:
   1. Load data/areas.json (which councils are built) and data/contacts.json.
   2. For each council, draw its boundary and its roads, coloured by manager.
-  3. Tapping a road, or searching an address, fills in the "Road details" panel.
+  3. Tapping a road, searching an address, or "Use my location" fills in the
+     "Road details" panel, including a prefilled problem report.
 
   Address search uses Nominatim (OpenStreetMap). Its usage policy asks for no
   more than one request per second and no search-as-you-type, so we only
@@ -24,6 +25,10 @@
   var contacts = null;
   var selectedLayer = null;
   var searchMarker = null;
+  var accuracyCircle = null;
+  // The point the person is asking about, used in the problem report:
+  // { latlng, source: "map" | "search" | "gps", label, accuracy }
+  var currentPoint = null;
 
   var resultEl = document.getElementById("result");
 
@@ -84,7 +89,10 @@
           style: styleFor,
           onEachFeature: function (feature, layer) {
             feature.properties._area = area.slug;
-            layer.on("click", function () { selectRoad(layer); });
+            layer.on("click", function (e) {
+              currentPoint = { latlng: e.latlng, source: "map" };
+              selectRoad(layer);
+            });
           }
         }).addTo(map);
         areas.push({
@@ -155,7 +163,9 @@
         "a private owner or the council.</p>" +
         "<h3>Who to contact</h3><p>Start with " + esc(councilName(props._area)) +
         ". If it isn't theirs, they can usually tell you who manages it.</p>" +
-        contactHtml(contacts.councils[props._area]));
+        contactHtml(contacts.councils[props._area]) +
+        reportHtml(contacts.councils[props._area]));
+      wireReport(props, contacts.councils[props._area], true);
       return;
     }
 
@@ -178,8 +188,108 @@
     setResult(head +
       "<p class='manager " + (isState ? "state" : "council") + "'>Managed by: " + esc(whoName) + "</p>" +
       unsure +
-      "<h3>Who to contact</h3>" + contactHtml(who)
+      "<h3>Who to contact</h3>" + contactHtml(who) +
+      reportHtml(who)
     );
+    wireReport(props, who, !!(props.other_council || props.check));
+  }
+
+  // ---------------------------------------------------------------- prefilled problem report
+  // Nothing is sent by this site: "Email" opens the person's own email app with
+  // the details filled in, and "Copy" puts the same text on their clipboard for
+  // pasting into an online form.
+  function reportHtml(who) {
+    if (!who) return "";
+    var html = "<h3>Report a problem</h3>" +
+      "<label for='problem' class='field-label'>What's the problem? (optional)</label>" +
+      "<textarea id='problem' rows='3' placeholder='e.g. large pothole in the left lane, about 30 cm wide'></textarea>" +
+      "<div class='report-actions'>";
+    if (who.email) {
+      html += "<a id='email-report' class='button' href='#'>Email " + esc(who.name) + "</a>";
+    }
+    html += "<button type='button' id='copy-report' class='button secondary'>Copy report details</button></div>" +
+      "<p id='copy-status' class='small' aria-live='polite'></p>";
+    if (!who.email && who.web) {
+      html += "<p class='small'>Copy the details, then paste them into the " +
+        "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>" + esc(who.web_label || "online form") +
+        "</a>. For urgent hazards, phone " + esc(who.phone) + ".</p>";
+    } else {
+      html += "<p class='small'>Opens your own email app with the road and location filled in. " +
+        "Nothing is sent until you press send, so you can add a photo first.</p>";
+    }
+    return html;
+  }
+
+  function reportPoint(props) {
+    if (currentPoint) return currentPoint;
+    // Fallback: middle of the selected road
+    return { latlng: selectedLayer.getCenter(), source: "map" };
+  }
+
+  function buildReport(props, unsure) {
+    var pt = reportPoint(props);
+    var lat = pt.latlng.lat.toFixed(5), lng = pt.latlng.lng.toFixed(5);
+    var where = props.name + (props.suburb ? ", " + props.suburb : "");
+    var desc = (document.getElementById("problem") || {}).value || "";
+    var source = {
+      map: "point I selected on a map",
+      search: "searched address: " + (pt.label || ""),
+      gps: "my phone's location" + (pt.accuracy ? ", accurate to about " + Math.round(pt.accuracy) + " m" : "")
+    }[pt.source];
+    var lines = [
+      "Hello,",
+      "",
+      "I'd like to report a problem on " + where + ".",
+      "",
+      "Problem: " + (desc.trim() || "[please describe, e.g. pothole, damaged sign, fallen tree]"),
+      "",
+      "Location: " + lat + ", " + lng + " (" + source + ")",
+      "Map: https://www.google.com/maps/search/?api=1&query=" + lat + "," + lng,
+      "",
+      "Nearest address or landmark: ",
+      "My name and phone (optional): ",
+      ""
+    ];
+    if (unsure) {
+      lines.push("I wasn't completely sure who manages this road, so please pass this on if it isn't yours.", "");
+    }
+    lines.push("Thanks.", "", "(Road found using Who Owns That Road?, " + location.origin + location.pathname + ")");
+    return { subject: "Road problem: " + where, body: lines.join("\n") };
+  }
+
+  function wireReport(props, who, unsure) {
+    var emailLink = document.getElementById("email-report");
+    var copyBtn = document.getElementById("copy-report");
+    var problem = document.getElementById("problem");
+    if (!copyBtn) return;
+
+    function updateEmail() {
+      if (!emailLink) return;
+      var r = buildReport(props, unsure);
+      emailLink.href = "mailto:" + who.email + "?subject=" + encodeURIComponent(r.subject) +
+        "&body=" + encodeURIComponent(r.body);
+    }
+    updateEmail();
+    problem.addEventListener("input", updateEmail);
+
+    copyBtn.addEventListener("click", function () {
+      var r = buildReport(props, unsure);
+      var text = r.subject + "\n\n" + r.body;
+      var status = document.getElementById("copy-status");
+      copyText(text).then(function () {
+        status.textContent = "Copied. Paste it into the email or online form.";
+      }, function () {
+        status.textContent = "Couldn't copy automatically. Please select and copy the text below.";
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.rows = 10; ta.readOnly = true;
+        status.after(ta); ta.select();
+      });
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return Promise.reject(new Error("Clipboard not available"));
   }
 
   function selectRoad(layer, intro) {
@@ -247,7 +357,7 @@
   // ---------------------------------------------------------------- address search
   var form = document.getElementById("search-form");
   var input = document.getElementById("address");
-  var button = form.querySelector("button");
+  var button = form.querySelector("button[type=submit]");
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -271,7 +381,12 @@
                     "or tap the road on the map instead.</p>");
           return;
         }
-        handleFound(results[0]);  // outside the catch below, so our own bugs aren't hidden
+        // outside the error handler below, so our own bugs aren't hidden
+        var place = results[0];
+        handlePoint(L.latLng(+place.lat, +place.lon), {
+          source: "search", label: place.display_name, what: "address",
+          intro: "<p class='small'>Showing results for: " + esc(place.display_name) + "</p>"
+        });
       }, function (err) {
         console.error(err);
         button.disabled = false;
@@ -280,29 +395,74 @@
       });
   });
 
-  function handleFound(place) {
-    var latlng = L.latLng(+place.lat, +place.lon);
+  // Shared by address search and "Use my location".
+  function handlePoint(latlng, opts) {
+    currentPoint = { latlng: latlng, source: opts.source, label: opts.label, accuracy: opts.accuracy };
     if (searchMarker) map.removeLayer(searchMarker);
-    searchMarker = L.marker(latlng, { title: place.display_name }).addTo(map);
+    if (accuracyCircle) { map.removeLayer(accuracyCircle); accuracyCircle = null; }
+    searchMarker = L.marker(latlng, { title: opts.label || "Your location" }).addTo(map);
+    if (opts.accuracy) {
+      accuracyCircle = L.circle(latlng, {
+        radius: opts.accuracy, color: "#0b5cad", weight: 1, fillOpacity: 0.1, interactive: false
+      }).addTo(map);
+    }
     map.setView(latlng, 17);
 
-    var found = "<p class='small'>Showing results for: " + esc(place.display_name) + "</p>";
     var area = areas.find(function (a) { return inGeoJSON([latlng.lng, latlng.lat], a.boundary); });
     if (!area) {
-      setResult("<h2>Road details</h2>" + found +
-        "<p>That address is outside the area this site covers so far (" +
+      setResult("<h2>Road details</h2>" + opts.intro +
+        "<p>That " + opts.what + " is outside the area this site covers so far (" +
         esc(document.getElementById("coverage-list").textContent) +
         "). More councils are coming.</p>");
       return;
     }
     var hit = nearestRoad(latlng, area);
     if (!hit) {
-      setResult("<h2>Road details</h2>" + found +
+      setResult("<h2>Road details</h2>" + opts.intro +
         "<p>We couldn't find a road close to that point. Tap the road on the map instead.</p>");
       return;
     }
-    selectRoad(hit.layer, found +
-      "<p class='small'>Nearest road to that address. If it's not the road you meant, tap the right one on the map.</p>");
+    selectRoad(hit.layer, opts.intro +
+      "<p class='small'>Nearest road to that " + opts.what + ". If it's not the road you meant, tap the right one on the map.</p>");
     resultEl.focus();
+  }
+
+  // ---------------------------------------------------------------- use my location
+  // The browser asks permission first. The location stays on the device: it's
+  // only used here to find the nearest road (and in a report, if the person sends one).
+  var locateBtn = document.getElementById("locate-btn");
+  if (!("geolocation" in navigator)) {
+    locateBtn.hidden = true;
+  } else {
+    locateBtn.addEventListener("click", function () {
+      var label = locateBtn.textContent;
+      locateBtn.disabled = true;
+      locateBtn.textContent = "Finding you…";
+      setResult("<h2>Road details</h2><p>Finding your location…</p>");
+
+      function done() { locateBtn.disabled = false; locateBtn.textContent = label; }
+
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        done();
+        var acc = pos.coords.accuracy;
+        var intro = "<p class='small'>Showing results for your current location (accurate to about " +
+          Math.round(acc) + " m).</p>";
+        if (acc > 100) {
+          intro += "<p class='notice'>Your location is only approximate, so the road below may not be the right one. " +
+            "Check the map, or tap the road you mean.</p>";
+        }
+        handlePoint(L.latLng(pos.coords.latitude, pos.coords.longitude),
+          { source: "gps", accuracy: acc, what: "location", intro: intro });
+      }, function (err) {
+        done();
+        var msg = {
+          1: "Location access was blocked. You can allow it in your browser or phone settings, " +
+             "or search for an address instead.",
+          2: "Your device couldn't work out where you are. Try again outside, or search for an address instead.",
+          3: "Finding your location took too long. Please try again, or search for an address instead."
+        }[err.code] || "Something went wrong finding your location. Please search for an address instead.";
+        setResult("<h2>Road details</h2><p class='notice'>" + msg + "</p>");
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    });
   }
 })();
