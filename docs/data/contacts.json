@@ -1,0 +1,27 @@
+{
+  "_readme": "Every contact must be checked on the authority's own website. Set verified to true and checked_on to the date (YYYY-MM-DD) only after a person has checked the source_url. The site shows a warning for any entry where verified is false.",
+  "state": {
+    "name": "Department of Transport and Planning",
+    "phone": "13 11 70",
+    "phone_note": "24 hours, for urgent hazards and road or traffic enquiries",
+    "email": null,
+    "web": "https://transport.vic.gov.au/contact-us/road-issues-and-enquiries",
+    "web_label": "Report a road issue online",
+    "source_url": "https://transport.vic.gov.au/contact-us/road-issues-and-enquiries",
+    "verified": false,
+    "checked_on": null
+  },
+  "councils": {
+    "nillumbik": {
+      "name": "Nillumbik Shire Council",
+      "phone": "03 9433 3111",
+      "phone_note": "business hours",
+      "email": "nillumbik@nillumbik.vic.gov.au",
+      "web": "https://www.nillumbik.vic.gov.au/Contact-us",
+      "web_label": "Council contact page",
+      "source_url": "https://www.nillumbik.vic.gov.au/Contact-us",
+      "verified": false,
+      "checked_on": null
+    }
+  }
+}

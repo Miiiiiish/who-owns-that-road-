@@ -1,1 +1,89 @@
-# who-owns-that-road-
+# Who Owns That Road?
+
+A free website for Victoria, Australia. Type an address or tap a road and it tells you
+who manages the road (the state government or the local council) and who to contact
+about problems like potholes.
+
+Version 1 covers **Nillumbik Shire** only.
+
+## Folder structure
+
+```
+who-owns-that-road-/
+  docs/                  The website. GitHub Pages publishes this folder as-is.
+    index.html           The page
+    css/style.css        Look and layout
+    js/app.js            Map, search and "who manages this road" logic
+    vendor/leaflet/      Copy of the Leaflet map library (v1.9.4), so we don't rely on a CDN
+    data/                Small, map-ready files the website loads
+      roads_<council>.geojson     roads with name and manager
+      boundary_<council>.geojson  council outline
+      areas.json                  which councils are built, data dates and sources
+      contacts.json               contact details (edited by hand, checked by a person)
+  scripts/               Python that turns raw government data into the files in docs/data
+    config.py            All settings in one place (layer names, field names, method dials)
+    01_download.py       Downloads raw data into data/raw
+    02_inspect.py        Prints the field names and values in the raw data
+    03_build.py          Works out who manages each road, writes docs/data and data/review
+    requirements.txt     Python packages needed
+  data/
+    raw/                 Downloads, exactly as received. Not committed (large, re-downloadable)
+    interim/             Scratch working files. Not committed
+    review/              Lists of roads a person should check. Committed
+  DATA_SOURCES.md        What each dataset is, where it comes from, licence and what's verified
+```
+
+Why it's split this way: the website (`docs/`) only ever reads small finished files, so it
+can be hosted for free with no server. All the heavy lifting happens beforehand in
+`scripts/`, on your computer (or later in GitHub Actions). Raw data stays separate from
+processed data so you can always rebuild from scratch and see exactly what came from where.
+
+## Rebuilding the data
+
+You need Python 3.10 or newer.
+
+```
+python -m venv .venv
+.venv\Scripts\activate            (Windows)   or   source .venv/bin/activate   (Mac/Linux)
+pip install -r scripts/requirements.txt
+
+python scripts/01_download.py     about 5 minutes; about 200 MB into data/raw
+python scripts/02_inspect.py      optional: check field names after a data refresh
+python scripts/03_build.py        about 20 seconds
+```
+
+Then commit the changed files in `docs/data/` and `data/review/`.
+
+### Adding a council
+
+1. Add its name (as spelt in Vicmap's `lga_name`, e.g. `BANYULE`) to `COUNCILS` in `scripts/config.py`.
+2. Make sure `DOWNLOAD_BBOX` covers it, then re-run all three scripts.
+3. Add its contact details to `docs/data/contacts.json`, checked against the council's own website.
+4. Read `data/review/review_<council>.csv` and the build output before publishing.
+
+## How "who manages this road" is worked out
+
+1. **State roads**: a Vicmap road segment is "state" when at least 70% of its length lies
+   within 5 m of a line in the DTP Managed Roads dataset (proportional-length overlap).
+2. **Council roads**: Vicmap's `responsible_auth_code` lists which council is responsible.
+   In Nillumbik this is filled in for nearly every council road.
+3. **Not on the lists**: non-state roads with no authority code are shown as "unknown"
+   (mostly park and reservoir tracks, private roads, new estates) rather than assumed council.
+   This only happens where the code is filled in for at least half of the council's
+   non-state roads. Otherwise everything non-state is shown as council.
+4. **Flags**: sections where the two sources disagree, near-intersection stubs, and boundary
+   roads managed by a neighbouring council are flagged on the site and listed in
+   `data/review/`.
+
+## Publishing on GitHub Pages
+
+1. Merge this work into `main`.
+2. On GitHub: **Settings > Pages**. Under "Build and deployment", Source: **Deploy from a branch**.
+   Branch: **main**, folder: **/docs**. Save.
+3. After a minute or two the site appears at `https://<your-github-username>.github.io/who-owns-that-road-/`.
+
+To undo: Settings > Pages > set the branch to **None**. Nothing else changes.
+
+## Licence and attribution
+
+Data: © State of Victoria, CC BY 4.0. See `DATA_SOURCES.md`. Leaflet: BSD 2-Clause (see `docs/vendor/leaflet/LICENSE`).

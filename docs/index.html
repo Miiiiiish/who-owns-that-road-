@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Owns That Road? Victoria</title>
+  <meta name="description" content="Find out whether a Victorian road is managed by the state government or the local council, and who to contact about problems like potholes.">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#result">Skip to result</a>
+
+  <header class="site-header">
+    <h1>Who Owns That Road?</h1>
+    <p class="tagline">Find out who manages a road in Victoria and who to contact about problems like potholes.</p>
+    <p class="coverage">Currently covers: <strong id="coverage-list">loading…</strong></p>
+  </header>
+
+  <main>
+    <form id="search-form" class="search" role="search">
+      <label for="address">Search for an address</label>
+      <div class="search-row">
+        <input id="address" name="address" type="search" autocomplete="street-address"
+               placeholder="e.g. 32 Civic Drive, Greensborough" required>
+        <button type="submit">Search</button>
+      </div>
+      <p class="hint">Or tap a road on the map.</p>
+    </form>
+
+    <div class="layout">
+      <div id="map" role="region" aria-label="Map of roads coloured by who manages them"></div>
+
+      <section id="result" class="result" aria-live="polite" tabindex="-1">
+        <h2>Road details</h2>
+        <p>Search for an address or tap a road to see who manages it.</p>
+      </section>
+    </div>
+
+    <div class="legend" aria-label="Map key">
+      <span class="key"><span class="swatch state"></span> State road (Department of Transport and Planning)</span>
+      <span class="key"><span class="swatch council"></span> Council road</span>
+      <span class="key"><span class="swatch unknown"></span> Not on the public road lists (often park tracks or private roads)</span>
+      <span class="key"><span class="swatch boundary"></span> Council boundary</span>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <h2>Important</h2>
+    <p><strong>This site is a guide only.</strong> Road management can change, and some roads are shared
+      or managed by other bodies (for example toll road operators, Parks Victoria or private owners).
+      Always check with the authority before relying on this information. In an emergency, call 000.</p>
+
+    <h2>Where the information comes from</h2>
+    <ul id="sources">
+      <li>Road lines, council road lists and council boundaries: Vicmap Transport (Road Line) and Vicmap Admin
+        (LGA Polygon), &copy; State of Victoria, via <a href="https://discover.data.vic.gov.au/">DataVic</a>, licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li>State-managed roads: DTP Managed Roads, &copy; State of Victoria (Department of Transport and Planning),
+        via <a href="https://opendata.transport.vic.gov.au/dataset/dtp-managed-roads">Transport open data</a>,
+        licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+      <li>Background map: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li>
+      <li>Address search: <a href="https://nominatim.org/">Nominatim</a>, using OpenStreetMap data.
+        Addresses you type are sent to Nominatim to find them on the map. This site does not store them.</li>
+      <li>Contact details: checked by hand against each authority's own website.</li>
+    </ul>
+    <p id="data-date" class="small"></p>
+    <p class="small">State-managed roads are worked out by matching DTP Managed Roads against Vicmap road lines,
+      so a short section near an intersection can occasionally be shown wrongly.</p>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

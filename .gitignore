@@ -1,0 +1,9 @@
+# Raw and working data are re-downloadable and large: never commit them.
+data/raw/
+data/interim/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

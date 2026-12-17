@@ -1,0 +1,207 @@
+"""
+Step 3: work out who manages each road and write small map-ready files.
+
+    python scripts/03_build.py
+
+Method (proportional-length overlap):
+  1. Take every Vicmap road segment inside the council boundary.
+  2. Draw a corridor BUFFER_M metres either side of every DTP Managed Road.
+  3. Measure what share of each Vicmap segment's length falls in that corridor.
+  4. Share >= STATE_SHARE_THRESHOLD  -> "state", otherwise -> "council".
+  5. Cross-check against Vicmap's own responsible authority code (where filled
+     in): flag disagreements, spot neighbouring-council boundary roads, and
+     mark roads on no public list as "unknown" instead of guessing "council".
+
+Outputs (in docs/data/, loaded by the website):
+  roads_<council>.geojson     road lines with name + manager
+  boundary_<council>.geojson  council outline
+  areas.json                  list of councils built, and data dates
+And in data/review/: review_<council>.csv, roads where the sources disagree.
+"""
+import json
+import sys
+from datetime import date
+
+import geopandas as gpd
+import pandas as pd
+import shapely
+
+import config as C
+
+
+def first_present(gdf, candidates, what):
+    for c in candidates:
+        if c in gdf.columns:
+            return c
+    return None
+
+
+def only_lines(geom):
+    """Clipping can leave stray points or mixed collections where a road just
+    touches the boundary. Keep only the line parts (or None if there are none)."""
+    if geom is None or geom.is_empty:
+        return None
+    if geom.geom_type in ("LineString", "MultiLineString"):
+        return geom
+    parts = [p for p in shapely.get_parts(geom)
+             if p.geom_type in ("LineString", "MultiLineString")]
+    if not parts:
+        return None
+    return shapely.line_merge(shapely.multilinestrings(
+        [l for p in parts for l in shapely.get_parts(p)]))
+
+
+def council_polygon(lga, council):
+    """Return the council's boundary as one polygon (metric CRS)."""
+    field = first_present(lga, C.LGA_NAME_FIELDS, "LGA name")
+    if field:
+        hit = lga[lga[field].astype(str).str.upper().str.strip() == council]
+    else:
+        hit = lga.iloc[0:0]
+    if hit.empty:
+        # Fall back: look for the name in any text column.
+        text_cols = [c for c in lga.columns if lga[c].dtype == object]
+        mask = pd.Series(False, index=lga.index)
+        for c in text_cols:
+            mask |= lga[c].astype(str).str.upper().str.strip() == council
+        hit = lga[mask]
+        if hit.empty:
+            sys.exit(f"Couldn't find council '{council}' in the LGA data. "
+                     "Run 02_inspect.py to see the names used.")
+        print(f"  NOTE: found {council} by searching all columns. "
+              f"Add the right field to LGA_NAME_FIELDS in config.py.")
+    return shapely.union_all(hit.to_crs(C.METRIC_CRS).geometry.values)
+
+
+def build_council(council, lga, lga_codes, roads, dtp):
+    print(f"\n=== {council}")
+    boundary = council_polygon(lga, council)
+
+    # 1. Vicmap roads inside the council, clipped to the boundary.
+    r = roads[roads.intersects(boundary)].copy()
+    if "feature_type_code" in r.columns:
+        r = r[~r["feature_type_code"].isin(C.EXCLUDE_FEATURE_TYPES)]
+    r["geometry"] = [only_lines(g) for g in r.intersection(boundary)]
+    r = r[r.geometry.notna()].copy()
+    r = r[r.length > 0.5].copy()
+    print(f"  Vicmap road segments in area: {len(r)}")
+
+    # 2. Corridor around DTP Managed Roads near this council.
+    near = dtp[dtp.intersects(boundary.buffer(1000))]
+    print(f"  DTP Managed Road features nearby: {len(near)}")
+    corridor = shapely.union_all(near.buffer(C.BUFFER_M).values) if len(near) else None
+
+    # 3. Share of each segment's length inside the corridor.
+    if corridor is None:
+        r["state_share"] = 0.0
+    else:
+        shapely.prepare(corridor)
+        inside = shapely.intersection(r.geometry.values, corridor)
+        r["state_share"] = shapely.length(inside) / r.length.values
+
+    # 4. Classify.
+    r["manager"] = (r["state_share"] >= C.STATE_SHARE_THRESHOLD).map(
+        {True: "state", False: "council"})
+
+    # 5. Use Vicmap's responsible authority code, where it's filled in, to
+    #    (a) spot roads managed by a NEIGHBOURING council (boundary roads),
+    #    (b) flag disagreements with the overlap method, and
+    #    (c) if this council's roads are well coded, mark non-state roads with
+    #        no code as "unknown" (often park tracks, private roads, new estates)
+    #        rather than assuming the council manages them.
+    share = r["state_share"]
+    r["check"] = ""
+    r.loc[(share > 0.2) & (share < 0.8), "check"] = "borderline"
+    r["other_council"] = ""
+    auth = first_present(r, C.VICMAP_AUTH_FIELDS, "authority")
+    if auth:
+        code = r[auth].astype("string").str.replace(r"\.0$", "", regex=True)
+        own = next((k for k, v in lga_codes.items() if v == council), None)
+        r.loc[(code == own) & (r["manager"] == "state"), "check"] = "disagree"
+        neighbour = code.isin([k for k in lga_codes if k != own]) & (r["manager"] == "council")
+        r.loc[neighbour, "other_council"] = code[neighbour].map(lga_codes).str.lower().str.replace(" ", "_")
+
+        not_state = r["manager"] == "council"
+        coverage = code[not_state].notna().mean()
+        print(f"  Vicmap authority code filled in for {coverage:.0%} of non-state segments")
+        if coverage >= C.MIN_AUTH_COVERAGE:
+            r.loc[not_state & code.isna(), "manager"] = "unknown"
+            print("  -> using it: non-state segments with no code marked 'unknown'")
+        else:
+            print("  -> too sparse to use: all non-state segments left as 'council'")
+        print(f"  Cross-check: overlap result vs Vicmap '{auth}' (segment counts)")
+        print(pd.crosstab(code.fillna("(blank)"), r["manager"]).to_string())
+    else:
+        print("  (No Vicmap authority field found, so no cross-check.)")
+    print(f"  Flags: {r['check'].value_counts().to_dict()}  "
+          f"neighbouring-council segments: {(r['other_council'] != '').sum()}")
+
+    # Tidy for the web.
+    name_field = first_present(r, C.ROAD_NAME_FIELDS, "road name")
+    if not name_field:
+        sys.exit(f"No road name field found. Tried {C.ROAD_NAME_FIELDS}. "
+                 "Run 02_inspect.py and update ROAD_NAME_FIELDS in config.py.")
+    r["name"] = (r[name_field].fillna("").astype(str).str.strip()
+                 .replace({"": "Unnamed road", "Unnamed": "Unnamed road"}))
+    out = gpd.GeoDataFrame({
+        "name": r["name"],
+        "manager": r["manager"],
+        "share": r["state_share"].round(2),
+        "check": r["check"],
+        "other_council": r["other_council"],
+    }, geometry=r.geometry.simplify(C.SIMPLIFY_M), crs=C.METRIC_CRS).to_crs("EPSG:4326")
+
+    # Review list for a person: one row per road name, worst first.
+    flagged = r[(r["check"] == "disagree") | (r["other_council"] != "") |
+                ((r["manager"] == "unknown") & (r["name"] != "Unnamed road"))]
+    review = (flagged.assign(metres=flagged.length)
+              .groupby(["name", "manager", "check", "other_council"], as_index=False)
+              .agg(segments=("metres", "size"), metres=("metres", "sum"),
+                   mean_share=("state_share", "mean"), vicmap_ufi=("ufi", lambda s: " ".join(map(str, s))))
+              .sort_values("metres", ascending=False).round({"metres": 0, "mean_share": 2}))
+    slug = council.lower().replace(" ", "_")
+    write_geojson(out, C.SITE_DATA_DIR / f"roads_{slug}.geojson")
+    b = gpd.GeoDataFrame({"council": [council]},
+                         geometry=[boundary.simplify(20)], crs=C.METRIC_CRS).to_crs("EPSG:4326")
+    write_geojson(b, C.SITE_DATA_DIR / f"boundary_{slug}.geojson")
+    C.REVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    review_path = C.REVIEW_DIR / f"review_{slug}.csv"
+    review.to_csv(review_path, index=False)
+    print(f"  wrote {review_path.relative_to(C.REPO_ROOT)} ({len(review)} roads to check)")
+
+    counts = out["manager"].value_counts().to_dict()
+    km = (r.length.groupby(r["manager"]).sum() / 1000).round(1).to_dict()
+    print(f"  Segments: {counts}   Length km: {km}")
+    return {"council": council, "slug": slug,
+            "roads_file": f"data/roads_{slug}.geojson",
+            "boundary_file": f"data/boundary_{slug}.geojson",
+            "segments": counts, "km": km}
+
+
+def write_geojson(gdf, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    gdf.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=C.COORD_DECIMALS)
+    print(f"  wrote {path.relative_to(C.REPO_ROOT)} ({path.stat().st_size/1e6:.2f} MB)")
+
+
+def main():
+    print("Loading raw data...")
+    lga = gpd.read_file(C.RAW_DIR / "vicmap_lga.geojson")
+    roads = gpd.read_file(C.RAW_DIR / "vicmap_roads.geojson").to_crs(C.METRIC_CRS)
+    dtp = gpd.read_file(C.RAW_DIR / "dtp_managed_roads.geojson").to_crs(C.METRIC_CRS)
+    sources = json.loads((C.RAW_DIR / "sources.json").read_text())
+
+    # Council codes, e.g. "356" -> "NILLUMBIK". Vicmap uses these as authority codes for councils.
+    lga_codes = dict(zip(lga["lga_code"].astype(str), lga["lga_name"].str.upper().str.strip()))
+    areas = [build_council(c, lga, lga_codes, roads, dtp) for c in C.COUNCILS]
+    meta = {"built_on": date.today().isoformat(),
+            "data_downloaded_at": sources.get("downloaded_at"),
+            "method": {"buffer_m": C.BUFFER_M, "state_share_threshold": C.STATE_SHARE_THRESHOLD},
+            "sources": {k: v for k, v in sources.items() if isinstance(v, dict)},
+            "areas": areas}
+    (C.SITE_DATA_DIR / "areas.json").write_text(json.dumps(meta, indent=2))
+    print("\nwrote docs/data/areas.json. Done.")
+
+
+if __name__ == "__main__":
+    main()

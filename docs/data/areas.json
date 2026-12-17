@@ -1,0 +1,52 @@
+{
+  "built_on": "2026-12-17",
+  "data_downloaded_at": "2026-12-17T23:07:02+00:00",
+  "method": {
+    "buffer_m": 5,
+    "state_share_threshold": 0.7
+  },
+  "sources": {
+    "dtp_managed_roads": {
+      "title": "DTP Managed Roads",
+      "organisation": "Roads",
+      "licence": "Creative Commons Attribution 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "metadata_modified": "2026-03-10T00:29:15.206737",
+      "download_url": "https://opendata.transport.vic.gov.au/dataset/858f87e7-c089-4b00-9d06-ff9c4c682367/resource/7085bd59-9bed-4284-b226-703e3cfe3404/download/dtp_managed_roads.geojson"
+    },
+    "vicmap_road": {
+      "title": "Vicmap Transport - Road Line",
+      "organisation": "Department of Transport and Planning ",
+      "licence": "Creative Commons Attribution 4.0 International",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "metadata_modified": "2026-12-12T09:40:02.203707",
+      "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+    },
+    "vicmap_lga": {
+      "title": "Vicmap Admin - Local Government Area (LGA) Polygon Aligned to Property",
+      "organisation": "Department of Transport and Planning ",
+      "licence": "Creative Commons Attribution 4.0 International",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "metadata_modified": "2026-11-30T04:00:27.235397",
+      "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+    }
+  },
+  "areas": [
+    {
+      "council": "NILLUMBIK",
+      "slug": "nillumbik",
+      "roads_file": "data/roads_nillumbik.geojson",
+      "boundary_file": "data/boundary_nillumbik.geojson",
+      "segments": {
+        "council": 4117,
+        "unknown": 2279,
+        "state": 812
+      },
+      "km": {
+        "council": 784.2,
+        "state": 122.7,
+        "unknown": 563.4
+      }
+    }
+  ]
+}
