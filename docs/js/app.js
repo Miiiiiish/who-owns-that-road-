@@ -45,6 +45,9 @@
 
   function styleFor(feature) {
     var m = feature.properties.manager;
+    if (feature.properties.why === "lane") {   // probably council: dashed orange
+      return { color: COLOURS.council, weight: 2, opacity: 0.9, dashArray: "4 4" };
+    }
     return { color: COLOURS[m] || "#888", weight: WEIGHTS[m] || 3, opacity: 0.9,
              dashArray: m === "unknown" ? "4 4" : null };
   }
@@ -67,6 +70,8 @@
       return parks.then(function () { return Promise.all(meta.areas.map(loadArea)); });
     })
     .then(function () {
+      // Keep the order from areas.json (loading finishes in any order).
+      areas.sort(function (x, y) { return x.order - y.order; });
       document.getElementById("coverage-list").textContent =
         areas.map(function (a) { return councilName(a.slug); }).join(", ");
       var b = L.latLngBounds([]);
@@ -87,7 +92,7 @@
     }).addTo(map);
   }
 
-  function loadArea(area) {
+  function loadArea(area, i) {
     return Promise.all([getJSON(area.boundary_file), getJSON(area.roads_file)])
       .then(function (res) {
         var boundary = res[0], roads = res[1];
@@ -107,7 +112,7 @@
           }
         }).addTo(map);
         areas.push({
-          slug: area.slug, boundary: boundary, boundaryLayer: boundaryLayer,
+          slug: area.slug, order: i, boundary: boundary, boundaryLayer: boundaryLayer,
           roadsLayer: roadsLayer
         });
       });
@@ -191,6 +196,11 @@
       body: "Government map data lists this as a track or minor unsealed or unnamed road. Roads like this are " +
         "usually in parks, reserves or private land, and are often managed by Parks Victoria, Melbourne Water " +
         "or a private owner rather than the council."
+    },
+    lane: {
+      title: "probably the council (lane or minor road)",
+      body: "Government map data lists this as an unnamed lane or minor road. In built-up areas many lanes are " +
+        "managed by the council, but some are private rights of way or driveways."
     },
     freeway: {
       title: "probably the Victorian Government (freeway)",
@@ -503,7 +513,7 @@
         help = "Your phone will ask which app to use. Choose your email app, then put " +
           esc(who.email) + " in the To line (use Copy email address first).";
       } else if (!who.email) {
-        help = "There's no email address for " + (isState ? "the " : "") + esc(who.name) + ". Copy the details, then use their " +
+        help = "There's no email address for " + (isState || /^City of /.test(who.name) ? "the " : "") + esc(who.name) + ". Copy the details, then use their " +
           "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>" + (isState ? "online form" : "contact page") + "</a>" +
           (hasPhoto ? " and add your photo there if the form allows it" : "") +
           ". For urgent hazards, phone " + esc(who.phone) + (isState ? " (24 hours)" : "") + ".";
@@ -659,6 +669,15 @@
     map.setView(latlng, 17);
 
     var area = areas.find(function (a) { return inGeoJSON([latlng.lng, latlng.lat], a.boundary); });
+    var hit = area ? nearestRoad(latlng, area) : null;
+    if (!area) {
+      // Right on a council boundary (e.g. a boundary road) the point can fall just
+      // outside every outline. Use any covered road within 50 m.
+      areas.forEach(function (a) {
+        var h = nearestRoad(latlng, a);
+        if (h && h.metres <= 50 && (!hit || h.metres < hit.metres)) { hit = h; area = a; }
+      });
+    }
     if (!area) {
       setResult("<h2>Road details</h2>" + opts.intro +
         "<p>That " + opts.what + " is outside the area this site covers so far (" +
@@ -666,7 +685,6 @@
         "). More councils are coming.</p>");
       return;
     }
-    var hit = nearestRoad(latlng, area);
     if (!hit) {
       setResult("<h2>Road details</h2>" + opts.intro +
         "<p>We couldn't find a road close to that point. Tap the road on the map instead.</p>");

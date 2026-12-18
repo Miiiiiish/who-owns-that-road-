@@ -89,6 +89,7 @@ a { color: #0b5cad; }
 .swatch.state { height: 6px; background: var(--state); }
 .swatch.council { height: 4px; background: var(--council); }
 .swatch.unknown { height: 0; border-top: 3px dashed var(--unknown); }
+.swatch.lane { height: 0; border-top: 3px dashed var(--council); }
 .swatch.park { height: 4px; background: var(--park); }
 .swatch.parkarea { height: .9rem; background: rgba(76,175,80,.18); border: 1px solid rgba(46,125,50,.4); }
 .swatch.boundary { height: 3px; background: #6a3d9a; opacity: .5; }

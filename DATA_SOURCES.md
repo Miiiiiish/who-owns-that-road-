@@ -15,7 +15,7 @@ Checked 17 December 2026 by downloading each dataset and reading its catalogue r
   - `responsible_auth_code`: responsible road authority. Council roads carry the council's `lga_code` (356 = Nillumbik, 303 = Banyule, 377 = Yarra Ranges: verified by matching against the LGA layer). Blank for state roads and for roads on no council list.
   - `ufi`: segment id, used in the review list
   - `class_code` and `road_seal`: used for councils whose roads aren't coded (see below). **What each class code officially means is not verified**; the rule was tested against Nillumbik, where the answer is known.
-- Authority code coverage (Dec 2026): Nillumbik 64% of non-state segments, Banyule 0%, Manningham 1%.
+- Authority code coverage (Dec 2026): Nillumbik 64% of non-state segments; Banyule, Manningham, Whittlesea, Darebin, Boroondara, Whitehorse, Maroondah and Yarra all 0 to 1%.
 - Code 195 appears on roads inside cemeteries (Fawkner area in Merri-bek, Templestowe in Manningham, plus Yarra Ranges and Darebin). Who it represents is **not verified**; we treat it as "not council".
 - **Not verified:** the meaning of non-council codes (e.g. 195, 193, 343 appear in the wider download). The official authority code table was not found on the WFS server. We don't rely on these codes.
 - Note: `responsible_auth_code` was only filled in for part of the download area (mostly Nillumbik). Check coverage for each new council: `03_build.py` prints it.
@@ -62,7 +62,13 @@ so `verified` is `false` and the site shows a warning.
 - Nillumbik after hours: 03 9433 3334. Same source and status.
 - Banyule City Council: 03 9490 4222, enquiries@banyule.vic.gov.au. Check at https://www.banyule.vic.gov.au/Contact-us
 - Manningham Council: 03 9840 9333, manningham@manningham.vic.gov.au. Check at https://www.manningham.vic.gov.au/contact-us
-- No after-hours numbers found for Banyule or Manningham.
+- City of Whittlesea: 03 9217 2170 (after hours reaches the emergency team), info@whittlesea.vic.gov.au. Check at https://www.whittlesea.vic.gov.au/About-us/Contact-us/Contact-details
+- Darebin City Council: 03 8470 8888, mailbox@darebin.vic.gov.au. Check at https://www.darebin.vic.gov.au/About-council/Contact-us
+- City of Boroondara: 03 9278 4444 (24/7 for urgent matters). **Email not confirmed** (left out). Check at https://www.boroondara.vic.gov.au/contact
+- Whitehorse City Council: 03 9262 6333, customer.service@whitehorse.vic.gov.au. Check at https://whitehorse.vic.gov.au/about-council/contact-us
+- Maroondah City Council: 1300 88 22 33, maroondah@maroondah.vic.gov.au. Check at https://www.maroondah.vic.gov.au/Customer-service/Contact-us
+- City of Yarra: 03 9205 5555, info@yarracity.vic.gov.au. Check at https://www.yarracity.vic.gov.au/contact-us
+- No after-hours numbers found for Banyule, Manningham, Darebin, Whitehorse, Maroondah or Yarra.
 - Parks Victoria: 13 1963, info@parks.vic.gov.au. Check at https://www.parks.vic.gov.au/contact-us
 - Melbourne Water: 131 722 (urgent issues). No general email used. Check at https://www.melbournewater.com.au/about/contact-us
 - DEECA: no contact listed (number couldn't be confirmed).

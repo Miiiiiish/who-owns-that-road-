@@ -1,6 +1,6 @@
 {
   "built_on": "2026-12-18",
-  "data_downloaded_at": "2026-12-17T23:07:02+00:00",
+  "data_downloaded_at": "2026-12-18T02:56:08+00:00",
   "method": {
     "buffer_m": 5,
     "state_share_threshold": 0.7,
@@ -38,8 +38,7 @@
       "licence": "Creative Commons Attribution 4.0 International",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "metadata_modified": "2026-12-08T08:09:41.605260",
-      "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
-      "downloaded_at": "2026-12-18T00:56:52+00:00"
+      "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
     }
   },
   "areas": [
@@ -95,6 +94,112 @@
         "park": 44.2,
         "state": 126.0,
         "unknown": 68.1
+      }
+    },
+    {
+      "council": "WHITTLESEA",
+      "slug": "whittlesea",
+      "roads_file": "data/roads_whittlesea.geojson",
+      "boundary_file": "data/boundary_whittlesea.geojson",
+      "segments": {
+        "council": 15620,
+        "unknown": 2290,
+        "state": 1383,
+        "park": 193
+      },
+      "km": {
+        "council": 1548.6,
+        "park": 92.2,
+        "state": 232.8,
+        "unknown": 483.5
+      }
+    },
+    {
+      "council": "DAREBIN",
+      "slug": "darebin",
+      "roads_file": "data/roads_darebin.geojson",
+      "boundary_file": "data/boundary_darebin.geojson",
+      "segments": {
+        "council": 5685,
+        "unknown": 1307,
+        "state": 834,
+        "park": 21
+      },
+      "km": {
+        "council": 559.8,
+        "park": 1.2,
+        "state": 73.8,
+        "unknown": 106.9
+      }
+    },
+    {
+      "council": "BOROONDARA",
+      "slug": "boroondara",
+      "roads_file": "data/roads_boroondara.geojson",
+      "boundary_file": "data/boundary_boroondara.geojson",
+      "segments": {
+        "council": 4803,
+        "state": 1210,
+        "unknown": 260,
+        "park": 15
+      },
+      "km": {
+        "council": 600.3,
+        "park": 1.2,
+        "state": 117.4,
+        "unknown": 17.0
+      }
+    },
+    {
+      "council": "WHITEHORSE",
+      "slug": "whitehorse",
+      "roads_file": "data/roads_whitehorse.geojson",
+      "boundary_file": "data/boundary_whitehorse.geojson",
+      "segments": {
+        "council": 5511,
+        "state": 1435,
+        "unknown": 364,
+        "park": 20
+      },
+      "km": {
+        "council": 630.7,
+        "park": 1.1,
+        "state": 141.8,
+        "unknown": 22.0
+      }
+    },
+    {
+      "council": "MAROONDAH",
+      "slug": "maroondah",
+      "roads_file": "data/roads_maroondah.geojson",
+      "boundary_file": "data/boundary_maroondah.geojson",
+      "segments": {
+        "council": 4438,
+        "state": 964,
+        "unknown": 220
+      },
+      "km": {
+        "council": 514.3,
+        "state": 104.0,
+        "unknown": 19.0
+      }
+    },
+    {
+      "council": "YARRA",
+      "slug": "yarra",
+      "roads_file": "data/roads_yarra.geojson",
+      "boundary_file": "data/boundary_yarra.geojson",
+      "segments": {
+        "council": 3015,
+        "state": 807,
+        "unknown": 99,
+        "park": 23
+      },
+      "km": {
+        "council": 250.3,
+        "park": 3.2,
+        "state": 60.3,
+        "unknown": 7.0
       }
     }
   ]

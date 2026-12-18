@@ -147,10 +147,15 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
         cls = r["class_code"].astype(str).str.replace(r"\.0$", "", regex=True)
         sealed = r["road_seal"].astype(str).str.replace(r"\.0$", "", regex=True) == "1"
         unnamed = r[first_present(r, C.ROAD_NAME_FIELDS, "")].fillna("Unnamed").isin(["", "Unnamed"])
-        track = cls.isin(C.TRACK_CLASS_CODES) | (cls.isin(C.MINOR_CLASS_CODES) & (~sealed | unnamed))
-        rule = (r["manager"] == "council") & (r["other_council"] == "") & track
-        r.loc[rule, ["manager", "why"]] = ["unknown", "track"]
-        print(f"  -> too sparse: used road class instead; {rule.sum()} track/minor segments marked 'unknown'")
+        track = cls.isin(C.TRACK_CLASS_CODES) | (cls.isin(C.MINOR_CLASS_CODES) & ~sealed)
+        # Sealed, unnamed minor roads are mostly suburban laneways: often the
+        # council's, sometimes private rights of way. Labelled separately.
+        lane = cls.isin(C.MINOR_CLASS_CODES) & sealed & unnamed
+        free = (r["manager"] == "council") & (r["other_council"] == "")
+        r.loc[free & track, ["manager", "why"]] = ["unknown", "track"]
+        r.loc[free & lane & ~track, ["manager", "why"]] = ["unknown", "lane"]
+        print(f"  -> too sparse: used road class instead; {(free & track).sum()} track and "
+              f"{(free & lane & ~track).sum()} lane segments marked 'unknown'")
     # (d) Freeways (Vicmap class 0) are never council roads. One that isn't on
     #     DTP's list is a new section or a toll road: label it, send people to DTP.
     cls0 = r["class_code"].astype(str).str.replace(r"\.0$", "", regex=True).isin(C.FREEWAY_CLASS_CODES)
@@ -222,7 +227,6 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
         "name": r["name"],
         "suburb": suburb.str.title(),
         "manager": r["manager"],
-        "share": r["state_share"].round(2),
         "check": r["check"],
         "other_council": r["other_council"],
         "why": r["why"],
@@ -242,7 +246,7 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
     slug = council.lower().replace(" ", "_")
     write_geojson(out, C.SITE_DATA_DIR / f"roads_{slug}.geojson")
     b = gpd.GeoDataFrame({"council": [council]},
-                         geometry=[boundary.simplify(20)], crs=C.METRIC_CRS).to_crs("EPSG:4326")
+                         geometry=[boundary.simplify(5)], crs=C.METRIC_CRS).to_crs("EPSG:4326")
     write_geojson(b, C.SITE_DATA_DIR / f"boundary_{slug}.geojson")
     C.REVIEW_DIR.mkdir(parents=True, exist_ok=True)
     review_path = C.REVIEW_DIR / f"review_{slug}.csv"
@@ -261,6 +265,12 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
 def write_geojson(gdf, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     gdf.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=C.COORD_DECIMALS)
+    # Leave out empty properties ("") to keep files small; the site treats a
+    # missing property the same as an empty one.
+    gj = json.loads(path.read_text())
+    for f in gj["features"]:
+        f["properties"] = {k: v for k, v in f["properties"].items() if v not in ("", None)}
+    path.write_text(json.dumps(gj, separators=(",", ":")))
     print(f"  wrote {path.relative_to(C.REPO_ROOT)} ({path.stat().st_size/1e6:.2f} MB)")
 
 

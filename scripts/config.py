@@ -17,11 +17,12 @@ REVIEW_DIR = REPO_ROOT / "data" / "review"      # lists for a person to check (c
 # ---------------------------------------------------------------- area
 # Councils to build. Name must match the council name in the LGA dataset
 # (case-insensitive). Add more councils here later.
-COUNCILS = ["NILLUMBIK", "BANYULE", "MANNINGHAM"]
+COUNCILS = ["NILLUMBIK", "BANYULE", "MANNINGHAM",
+            "WHITTLESEA", "DAREBIN", "BOROONDARA", "WHITEHORSE", "MAROONDAH", "YARRA"]
 
 # Rough box around outer northeast Melbourne (lon/lat), used only to keep
-# downloads small. Covers Nillumbik with a margin. Widen it when adding councils.
-DOWNLOAD_BBOX = (144.95, -37.85, 145.55, -37.45)  # min lon, min lat, max lon, max lat
+# downloads small. Covers the councils above with a margin. Widen it when adding councils.
+DOWNLOAD_BBOX = (144.90, -37.92, 145.55, -37.36)  # min lon, min lat, max lon, max lat
 
 # ---------------------------------------------------------------- Vicmap (WFS)
 # Victorian Government open data GeoServer, as listed on DataVic resource pages.
@@ -87,7 +88,8 @@ MIN_AUTH_COVERAGE = 0.5
 # where the codes are known: it caught 529 km of non-council tracks and
 # wrongly caught 13 km of council roads (about 2%).
 TRACK_CLASS_CODES = ["7", "9"]   # always treated as tracks
-MINOR_CLASS_CODES = ["6"]        # treated as tracks when unsealed or unnamed
+MINOR_CLASS_CODES = ["6"]        # unsealed -> track; sealed and unnamed -> lane
+                                 # (laneways in built-up councils like Darebin)
 
 # A road that isn't a state road or a coded council road counts as a park road
 # when at least this share of its length lies inside a park or reserve.

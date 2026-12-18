@@ -4,7 +4,9 @@ A free website for Victoria, Australia. Type an address or tap a road and it tel
 who manages the road (the state government or the local council) and who to contact
 about problems like potholes.
 
-Currently covers **Nillumbik**, **Banyule** and **Manningham**.
+Currently covers **Nillumbik**, **Banyule**, **Manningham**, **Whittlesea**, **Darebin**, **Boroondara**, **Whitehorse**, **Maroondah** and **Yarra**.
+
+Not yet: Yarra Ranges and Murrindindi. They're mostly state forest, which needs the STATE_FORESTS (or PLM25) dataset first, or most of their tracks would be labelled vaguely.
 
 ## Folder structure
 
@@ -72,8 +74,9 @@ Then commit the changed files in `docs/data/` and `data/review/`.
    - Vicmap names a non-council organisation (e.g. code 195, cemetery roads); or
    - the council's roads are well coded in Vicmap (Nillumbik) and the road has no code
      (mostly park and reservoir tracks, private roads, new estates); or
-   - the council's roads aren't coded (Banyule, Manningham) and Vicmap's road class says it's
-     a track or an unsealed/unnamed minor road. Tested on Nillumbik: about 2% of council
+   - the council's roads aren't coded (all councils except Nillumbik) and Vicmap's road class
+     says it's a track (class 7/9, or an unsealed class 6). Sealed, unnamed class 6 roads are
+     mostly suburban laneways and are shown as "lane: probably council". Tested on Nillumbik: about 2% of council
      road length is wrongly caught by this rule, and some private roads are missed.
 4. **Park roads**: a road that isn't a state road or a Vicmap-coded council road, and lies at
    least 50% inside a park or reserve (PARKRES), is shown as a park road with the park's name and
