@@ -22,6 +22,7 @@ Outputs (in docs/data/, loaded by the website):
   boundary_<council>.geojson  council outline
   parks.geojson               park and reserve outlines (with manager)
   areas.json                  list of councils built, and data dates
+  streets.json                street names + suburbs for the search suggestions
 And in data/review/: review_<council>.csv, roads where the sources disagree.
 """
 import json
@@ -263,6 +264,32 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
             "segments": counts, "km": km}
 
 
+def write_street_index():
+    """Street list for the search box suggestions: one entry per street name and
+    suburb, with a point on the longest piece of that street (so picking a
+    suggestion lands on the road itself). Built from the road files just written."""
+    best = {}
+    for council in C.COUNCILS:
+        slug = council.lower().replace(" ", "_")
+        gdf = gpd.read_file(C.SITE_DATA_DIR / f"roads_{slug}.geojson")
+        gdf = gdf[gdf["name"].fillna("Unnamed road") != "Unnamed road"]
+        lengths = gdf.to_crs(C.METRIC_CRS).length
+        for (name, suburb, geom, length) in zip(gdf["name"], gdf["suburb"].fillna(""),
+                                                gdf.geometry, lengths):
+            key = (name, suburb)
+            if key not in best or length > best[key][0]:
+                best[key] = (length, geom)
+    streets = []
+    for (name, suburb), (length, geom) in sorted(best.items()):
+        pt = geom.interpolate(0.5, normalized=True)
+        streets.append([name, suburb, round(pt.x, 5), round(pt.y, 5)])
+    path = C.SITE_DATA_DIR / "streets.json"
+    path.write_text(json.dumps({"fields": ["name", "suburb", "lon", "lat"], "streets": streets},
+                               separators=(",", ":"), ensure_ascii=False))
+    print(f"  wrote {path.relative_to(C.REPO_ROOT)} ({len(streets)} streets, "
+          f"{path.stat().st_size/1e6:.2f} MB)")
+
+
 def write_geojson(gdf, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     gdf.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=C.COORD_DECIMALS)
@@ -310,6 +337,8 @@ def main():
             "parks_file": "data/parks.geojson",
             "sources": {k: v for k, v in sources.items() if isinstance(v, dict)},
             "areas": areas}
+    write_street_index()
+    meta["streets_file"] = "data/streets.json"
     (C.SITE_DATA_DIR / "areas.json").write_text(json.dumps(meta, indent=2))
     print("\nwrote docs/data/areas.json. Done.")
 

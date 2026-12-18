@@ -19,7 +19,8 @@ who-owns-that-road-/
     data/                Small, map-ready files the website loads
       roads_<council>.geojson     roads with name and manager
       boundary_<council>.geojson  council outline
-      parks.geojson               park and reserve outlines, with manager
+      parks.geojson               park, reserve and state forest outlines, with manager
+      streets.json                every named street and its suburb, for the search suggestions
       areas.json                  which councils are built, data dates and sources
       contacts.json               contact details (edited by hand, checked by a person)
   scripts/               Python that turns raw government data into the files in docs/data

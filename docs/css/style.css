@@ -37,8 +37,9 @@ a { color: #0b5cad; }
 
 .search label { display: block; font-weight: 600; margin-bottom: .25rem; }
 .search-row { display: flex; gap: .5rem; }
+.combo { position: relative; flex: 1; min-width: 0; display: flex; }
 .search input {
-  flex: 1; min-width: 0; font-size: 1rem; padding: .7rem;
+  flex: 1; min-width: 0; width: 100%; font-size: 1rem; padding: .7rem;
   border: 2px solid #666; border-radius: 6px;
 }
 .search button[type=submit] {
@@ -132,3 +133,17 @@ a { color: #0b5cad; }
 .zoom-hint { background: rgba(255,255,255,.92); padding: .3rem .6rem; border-radius: 4px;
   box-shadow: 0 1px 4px rgba(0,0,0,.3); font-size: .9rem; }
 .zoom-hint[hidden] { display: none; }
+
+/* Street suggestions under the search box */
+.hint.tight { margin: 0 0 .4rem; }
+.street-list {
+  position: absolute; z-index: 1100; top: 100%;  /* above the map's zoom buttons (1000) */ left: 0; right: 0; margin: 2px 0 0; padding: 0;
+  list-style: none; background: #fff; border: 2px solid #666; border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2); max-height: 22rem; overflow-y: auto;
+}
+.street-list[hidden] { display: none; }
+.street-list li { padding: .65rem .75rem; cursor: pointer; border-bottom: 1px solid #e3e3e3; }
+.street-list li:last-child { border-bottom: 0; }
+.street-list li .sub { color: var(--muted); }
+.street-list li[aria-selected="true"], .street-list li:hover { background: #e8eef8; }
+.street-list li.note { cursor: default; color: var(--muted); font-size: .9rem; background: #fff; }

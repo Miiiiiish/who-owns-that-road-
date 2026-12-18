@@ -246,5 +246,6 @@
         "unknown": 2880.5
       }
     }
-  ]
+  ],
+  "streets_file": "data/streets.json"
 }

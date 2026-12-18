@@ -19,12 +19,19 @@
 
   <main>
     <form id="search-form" class="search" role="search">
-      <label for="address">Search for an address</label>
+      <label for="address">Search for a street or address</label>
+      <p id="address-help" class="hint tight">Start typing a street name, then pick the right suburb from the list.</p>
       <div class="search-row">
-        <input id="address" name="address" type="search" autocomplete="street-address"
-               placeholder="e.g. 32 Civic Drive, Greensborough" required>
+        <div class="combo">
+          <input id="address" name="address" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="e.g. Beaconsfield Road, Briar Hill" required
+                 role="combobox" aria-autocomplete="list" aria-expanded="false"
+                 aria-controls="street-list" aria-describedby="address-help">
+          <ul id="street-list" class="street-list" role="listbox" aria-label="Matching streets" hidden></ul>
+        </div>
         <button type="submit">Search</button>
       </div>
+      <p id="street-status" class="visually-hidden" aria-live="polite"></p>
       <button type="button" id="locate-btn" class="button secondary locate">Use my location</button>
       <p class="hint">Or tap a road on the map.</p>
     </form>

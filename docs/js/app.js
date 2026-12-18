@@ -9,9 +9,10 @@
      "Road details" panel, including a problem report with quick-pick
      problems and an optional photo.
 
-  Address search uses Nominatim (OpenStreetMap). Its usage policy asks for no
-  more than one request per second and no search-as-you-type, so we only
-  search when the form is submitted.
+  Street suggestions as you type come from our own data (data/streets.json).
+  Full addresses use Nominatim (OpenStreetMap). Its usage policy asks for no
+  more than one request per second and no search-as-you-type, so Nominatim is
+  only asked when the form is submitted or a house number is given.
 */
 (function () {
   "use strict";
@@ -692,6 +693,16 @@
     e.preventDefault();
     var q = input.value.trim();
     if (!q) return;
+    // A suggestion is highlighted, or only one street matches: use it.
+    var pick = activeIndex >= 0 ? shown[activeIndex] : (shown.length === 1 ? shown[0] : null);
+    closeList();
+    if (pick) { chooseStreet(pick, parseQuery(q).num); return; }
+    geocode(q, null);
+  });
+
+  // Look up a full address with Nominatim. If it finds nothing and we know the
+  // street (picked from the list), fall back to the street itself.
+  function geocode(q, street) {
     button.disabled = true;
     setResult("<h2>Road details</h2><p>Searching…</p>");
 
@@ -706,6 +717,7 @@
       .then(function (results) {
         button.disabled = false;
         if (!results.length) {
+          if (street) { goToStreet(street, "We couldn't find that house number, so this shows the street. "); return; }
           setResult("<h2>Road details</h2><p>We couldn't find that address. Try adding the suburb, " +
                     "or tap the road on the map instead.</p>");
           return;
@@ -719,9 +731,168 @@
       }, function (err) {
         console.error(err);
         button.disabled = false;
+        if (street) { goToStreet(street, "The address search isn't responding, so this shows the street. "); return; }
         setResult("<h2>Road details</h2><p class='notice'>The address search isn't responding right now. " +
                   "You can still tap a road on the map.</p>");
       });
+  }
+
+  // ---------------------------------------------------------------- street suggestions
+  // As you type, suggest matching streets from our own road data (every named
+  // road in the covered councils, with its suburb). This runs in the browser
+  // and doesn't use Nominatim, so it's fine to search on every key press.
+  var listEl = document.getElementById("street-list");
+  var statusEl = document.getElementById("street-status");
+  var MAX_SHOWN = 8;
+  var streets = null;          // [{ name, suburb, lon, lat, words }]
+  var streetsPromise = null;
+  var shown = [];              // streets currently in the list
+  var activeIndex = -1;
+
+  // Common abbreviations people type, so "beaconsfield rd" finds "Beaconsfield Road".
+  var ABBR = {
+    rd: "road", st: "street", ave: "avenue", av: "avenue", dr: "drive", ct: "court", cres: "crescent",
+    cr: "crescent", pde: "parade", hwy: "highway", ln: "lane", pl: "place", tce: "terrace", gr: "grove",
+    gve: "grove", cl: "close", bvd: "boulevard", blvd: "boulevard", cct: "circuit", sq: "square",
+    mt: "mount", fwy: "freeway", wy: "way", esp: "esplanade", tk: "track", trk: "track"
+  };
+
+  function words(text) {
+    return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  }
+
+  function loadStreets() {
+    if (!streetsPromise) {
+      streetsPromise = getJSON("data/streets.json").then(function (d) {
+        streets = d.streets.map(function (r) {
+          return { name: r[0], suburb: r[1], lon: r[2], lat: r[3], words: words(r[0] + " " + r[1]) };
+        });
+        if (document.activeElement === input && input.value.trim()) updateList();
+      }, function (err) {
+        console.error(err);
+        streetsPromise = null;   // try again next time
+      });
+    }
+    return streetsPromise;
+  }
+
+  // Split "32 Beaconsfield Rd, Briar Hill" into a house number and search words.
+  function parseQuery(q) {
+    var m = q.match(/^\s*((?:unit\s+|u\s*|lot\s+)?\d+[a-z]?(?:\s*[\/-]\s*\d+[a-z]?)?)\s+(?=[a-z])/i);
+    var num = m ? m[1].replace(/\s+/g, "") : "";
+    return { num: num, tokens: words(m ? q.slice(m[0].length) : q) };
+  }
+
+  function matches(street, tokens) {
+    return tokens.every(function (t) {
+      var full = ABBR[t];
+      return street.words.some(function (w) {
+        return w.indexOf(t) === 0 || (full && w.indexOf(full) === 0);
+      });
+    });
+  }
+
+  function updateList() {
+    var q = parseQuery(input.value);
+    activeIndex = -1;
+    input.removeAttribute("aria-activedescendant");
+    if (q.tokens.join("").length < 3) { closeList(); return; }
+    if (!streets) {
+      loadStreets();
+      showList([], "Loading street names…");
+      return;
+    }
+    var first = q.tokens[0], firstFull = ABBR[first];
+    var hits = [];
+    for (var i = 0; i < streets.length && hits.length < 300; i++) {
+      if (matches(streets[i], q.tokens)) hits.push(streets[i]);
+    }
+    // Best first: names starting with everything typed ("st helena" -> St Helena Road),
+    // then names starting with the first word, then the rest. A to Z within each.
+    var phrase = q.tokens.join(" ");
+    var phraseFull = q.tokens.map(function (t) { return ABBR[t] || t; }).join(" ");
+    function rank(s) {
+      var n = s.name.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+      if (n.indexOf(phrase) === 0 || n.indexOf(phraseFull) === 0) return 0;
+      return n.indexOf(first) === 0 || (firstFull && n.indexOf(firstFull) === 0) ? 1 : 2;
+    }
+    hits.sort(function (a, b) {
+      return rank(a) - rank(b) || a.name.localeCompare(b.name) || a.suburb.localeCompare(b.suburb);
+    });
+    var note = !hits.length
+      ? "No matching street in the area we cover. Press Search to look up the address instead."
+      : hits.length > MAX_SHOWN ? "More streets match. Keep typing, or add the suburb." : "";
+    showList(hits.slice(0, MAX_SHOWN), note);
+    statusEl.textContent = hits.length
+      ? Math.min(hits.length, MAX_SHOWN) + (hits.length > MAX_SHOWN ? " of many" : "") +
+        " streets found. Use the up and down arrows to choose."
+      : "No matching streets.";
+  }
+
+  function showList(items, note) {
+    shown = items;
+    listEl.innerHTML = items.map(function (s, i) {
+      return "<li role='option' id='street-opt-" + i + "' aria-selected='false' data-i='" + i + "'>" +
+        "<strong>" + esc(s.name) + "</strong>" + (s.suburb ? ", <span class='sub'>" + esc(s.suburb) + "</span>" : "") +
+        "</li>";
+    }).join("") + (note ? "<li class='note' role='presentation'>" + esc(note) + "</li>" : "");
+    listEl.hidden = !items.length && !note;
+    input.setAttribute("aria-expanded", listEl.hidden ? "false" : "true");
+  }
+
+  function closeList() {
+    shown = [];
+    activeIndex = -1;
+    listEl.hidden = true;
+    listEl.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  }
+
+  function setActive(i) {
+    if (!shown.length) return;
+    activeIndex = (i + shown.length) % shown.length;
+    Array.prototype.forEach.call(listEl.querySelectorAll("[role=option]"), function (li, k) {
+      li.setAttribute("aria-selected", k === activeIndex ? "true" : "false");
+      if (k === activeIndex) li.scrollIntoView({ block: "nearest" });
+    });
+    input.setAttribute("aria-activedescendant", "street-opt-" + activeIndex);
+  }
+
+  function chooseStreet(street, num) {
+    var label = street.name + (street.suburb ? ", " + street.suburb : "");
+    input.value = (num ? num + " " : "") + label;
+    closeList();
+    // With a house number, find the exact house; otherwise go to the street.
+    if (num) geocode(input.value + ", Victoria", street);
+    else goToStreet(street, "");
+  }
+
+  function goToStreet(street, prefix) {
+    var label = street.name + (street.suburb ? ", " + street.suburb : "");
+    handlePoint(L.latLng(street.lat, street.lon), {
+      source: "search", label: label, what: "street", exact: true,
+      intro: "<p class='small'>" + esc(prefix) + "Showing " + esc(label) + ". Long roads can change " +
+        "manager along the way: if you mean a particular spot, tap that part of the road on the map.</p>"
+    });
+  }
+
+  input.addEventListener("focus", loadStreets);
+  input.addEventListener("input", updateList);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (listEl.hidden) updateList(); setActive(activeIndex + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(activeIndex - 1); }
+    else if (e.key === "Escape") { closeList(); }
+  });
+  input.addEventListener("blur", function () {
+    setTimeout(function () { if (document.activeElement !== input) closeList(); }, 200);
+  });
+  // mousedown keeps focus in the box, so the list doesn't close before the click lands.
+  listEl.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  listEl.addEventListener("click", function (e) {
+    var li = e.target.closest("[role=option]");
+    if (!li) return;
+    chooseStreet(shown[+li.getAttribute("data-i")], parseQuery(input.value).num);
   });
 
   // Shared by address search and "Use my location".
@@ -771,7 +942,7 @@
         "<p>We couldn't find a road close to that point. Tap the road on the map instead.</p>");
       return;
     }
-    selectRoad(hit.layer, opts.intro +
+    selectRoad(hit.layer, opts.exact ? opts.intro : opts.intro +
       "<p class='small'>Nearest road to that " + opts.what + ". If it's not the road you meant, tap the right one on the map.</p>");
     resultEl.focus();
   }
