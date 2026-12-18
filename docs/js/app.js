@@ -152,16 +152,36 @@
     return "<dl>" + rows + "</dl>" + warn;
   }
 
+  // Why a road is shown as "unknown" (set by scripts/03_build.py).
+  var UNKNOWN_TEXT = {
+    no_code: {
+      title: "not on the public road lists we use",
+      body: "This is often a track in a park or forest, a private road or driveway, or a new street that " +
+        "hasn't been added to the official lists yet. It may be managed by Parks Victoria, Melbourne Water, " +
+        "a private owner or the council."
+    },
+    track: {
+      title: "probably not the council (track or minor road)",
+      body: "Government map data lists this as a track or minor unsealed or unnamed road. Roads like this are " +
+        "usually in parks, reserves or private land, and are often managed by Parks Victoria, Melbourne Water " +
+        "or a private owner rather than the council."
+    },
+    other_org: {
+      title: "another organisation (not the council)",
+      body: "Government map data lists an organisation other than the council as responsible for this road, " +
+        "for example the managers of a cemetery or reserve."
+    }
+  };
+
   function showRoad(props, intro) {
     var head = "<h2>Road details</h2>" + (intro || "") +
       "<p class='road-name'>" + esc(props.name) + "</p>";
 
     if (props.manager === "unknown") {
       setResult(head +
-        "<p class='manager unknown'>Managed by: not on the public road lists we use</p>" +
-        "<p>This is often a track in a park or forest, a private road or driveway, or a new street that " +
-        "hasn't been added to the official lists yet. It may be managed by Parks Victoria, Melbourne Water, " +
-        "a private owner or the council.</p>" +
+        "<p class='manager unknown'>Managed by: " + esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].title
+          : "not on the public road lists we use") + "</p>" +
+        "<p>" + esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].body : UNKNOWN_TEXT.no_code.body) + "</p>" +
         "<h3>Who to contact</h3><p>Start with " + esc(councilName(props._area)) +
         ". If it isn't theirs, they can usually tell you who manages it.</p>" +
         contactHtml(contacts.councils[props._area]) +

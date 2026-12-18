@@ -24,6 +24,32 @@
       "source_url": "https://www.nillumbik.vic.gov.au/Contact-us",
       "verified": false,
       "checked_on": null
+    },
+    "banyule": {
+      "name": "Banyule City Council",
+      "phone": "03 9490 4222",
+      "phone_note": "business hours",
+      "after_hours_phone": null,
+      "after_hours_note": null,
+      "email": "enquiries@banyule.vic.gov.au",
+      "web": "https://www.banyule.vic.gov.au/Contact-us",
+      "web_label": "Council contact page",
+      "source_url": "https://www.banyule.vic.gov.au/Contact-us",
+      "verified": false,
+      "checked_on": null
+    },
+    "manningham": {
+      "name": "Manningham Council",
+      "phone": "03 9840 9333",
+      "phone_note": "business hours",
+      "after_hours_phone": null,
+      "after_hours_note": null,
+      "email": "manningham@manningham.vic.gov.au",
+      "web": "https://www.manningham.vic.gov.au/contact-us",
+      "web_label": "Council contact page",
+      "source_url": "https://www.manningham.vic.gov.au/contact-us",
+      "verified": false,
+      "checked_on": null
     }
   }
 }

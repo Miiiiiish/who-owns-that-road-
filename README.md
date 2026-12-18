@@ -4,7 +4,7 @@ A free website for Victoria, Australia. Type an address or tap a road and it tel
 who manages the road (the state government or the local council) and who to contact
 about problems like potholes.
 
-Version 1 covers **Nillumbik Shire** only.
+Currently covers **Nillumbik**, **Banyule** and **Manningham**.
 
 ## Folder structure
 
@@ -67,10 +67,13 @@ Then commit the changed files in `docs/data/` and `data/review/`.
    within 5 m of a line in the DTP Managed Roads dataset (proportional-length overlap).
 2. **Council roads**: Vicmap's `responsible_auth_code` lists which council is responsible.
    In Nillumbik this is filled in for nearly every council road.
-3. **Not on the lists**: non-state roads with no authority code are shown as "unknown"
-   (mostly park and reservoir tracks, private roads, new estates) rather than assumed council.
-   This only happens where the code is filled in for at least half of the council's
-   non-state roads. Otherwise everything non-state is shown as council.
+3. **Not council**: shown as "unknown" rather than assumed council when:
+   - Vicmap names a non-council organisation (e.g. code 195, cemetery roads); or
+   - the council's roads are well coded in Vicmap (Nillumbik) and the road has no code
+     (mostly park and reservoir tracks, private roads, new estates); or
+   - the council's roads aren't coded (Banyule, Manningham) and Vicmap's road class says it's
+     a track or an unsealed/unnamed minor road. Tested on Nillumbik: about 2% of council
+     road length is wrongly caught by this rule, and some private roads are missed.
 4. **Flags**: sections where the two sources disagree, near-intersection stubs, and boundary
    roads managed by a neighbouring council are flagged on the site and listed in
    `data/review/`.

@@ -17,7 +17,7 @@ REVIEW_DIR = REPO_ROOT / "data" / "review"      # lists for a person to check (c
 # ---------------------------------------------------------------- area
 # Councils to build. Name must match the council name in the LGA dataset
 # (case-insensitive). Add more councils here later.
-COUNCILS = ["NILLUMBIK"]
+COUNCILS = ["NILLUMBIK", "BANYULE", "MANNINGHAM"]
 
 # Rough box around outer northeast Melbourne (lon/lat), used only to keep
 # downloads small. Covers Nillumbik with a margin. Widen it when adding councils.
@@ -72,6 +72,14 @@ STATE_SHARE_THRESHOLD = 0.7
 # share of a council's non-state segments have a code (Nillumbik: about 64%,
 # and nearly all of the uncoded ones are unnamed unsealed tracks).
 MIN_AUTH_COVERAGE = 0.5
+
+# For councils whose roads aren't coded in Vicmap: road classes that are
+# almost never council roads. class_code meanings are NOT confirmed from the
+# Vicmap product description; this rule was tested on Nillumbik (Dec 2026),
+# where the codes are known: it caught 529 km of non-council tracks and
+# wrongly caught 13 km of council roads (about 2%).
+TRACK_CLASS_CODES = ["7", "9"]   # always treated as tracks
+MINOR_CLASS_CODES = ["6"]        # treated as tracks when unsealed or unnamed
 
 # Map file size controls: simplify lines (metres) and round coordinates.
 SIMPLIFY_M = 2

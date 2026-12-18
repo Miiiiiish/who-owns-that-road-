@@ -1,5 +1,5 @@
 {
-  "built_on": "2026-12-17",
+  "built_on": "2026-12-18",
   "data_downloaded_at": "2026-12-17T23:07:02+00:00",
   "method": {
     "buffer_m": 5,
@@ -46,6 +46,38 @@
         "council": 784.2,
         "state": 122.7,
         "unknown": 563.4
+      }
+    },
+    {
+      "council": "BANYULE",
+      "slug": "banyule",
+      "roads_file": "data/roads_banyule.geojson",
+      "boundary_file": "data/boundary_banyule.geojson",
+      "segments": {
+        "council": 5472,
+        "state": 740,
+        "unknown": 309
+      },
+      "km": {
+        "council": 592.3,
+        "state": 76.6,
+        "unknown": 20.6
+      }
+    },
+    {
+      "council": "MANNINGHAM",
+      "slug": "manningham",
+      "roads_file": "data/roads_manningham.geojson",
+      "boundary_file": "data/boundary_manningham.geojson",
+      "segments": {
+        "council": 5050,
+        "state": 1060,
+        "unknown": 642
+      },
+      "km": {
+        "council": 642.0,
+        "state": 126.1,
+        "unknown": 102.4
       }
     }
   ]

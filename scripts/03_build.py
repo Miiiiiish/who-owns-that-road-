@@ -11,6 +11,8 @@ Method (proportional-length overlap):
   5. Cross-check against Vicmap's own responsible authority code (where filled
      in): flag disagreements, spot neighbouring-council boundary roads, and
      mark roads on no public list as "unknown" instead of guessing "council".
+     Where a council's roads aren't coded, tracks and unsealed/unnamed minor
+     roads are marked "unknown" using Vicmap's road class.
 
 Outputs (in docs/data/, loaded by the website):
   roads_<council>.geojson     road lines with name + manager
@@ -103,36 +105,50 @@ def build_council(council, lga, lga_codes, roads, dtp):
     r["manager"] = (r["state_share"] >= C.STATE_SHARE_THRESHOLD).map(
         {True: "state", False: "council"})
 
-    # 5. Use Vicmap's responsible authority code, where it's filled in, to
-    #    (a) spot roads managed by a NEIGHBOURING council (boundary roads),
-    #    (b) flag disagreements with the overlap method, and
-    #    (c) if this council's roads are well coded, mark non-state roads with
-    #        no code as "unknown" (often park tracks, private roads, new estates)
-    #        rather than assuming the council manages them.
+    # 5. Work out which non-state roads are NOT council roads ("unknown"), and
+    #    flag anything a person should double-check. In order:
+    #    (a) Vicmap names another organisation (a code that isn't a council code,
+    #        e.g. 195, which covers cemetery roads) -> unknown, why = other_org
+    #    (b) Vicmap names a NEIGHBOURING council -> boundary road (other_council)
+    #    (c) If this council's roads are well coded in Vicmap (Nillumbik):
+    #        non-state roads with no code -> unknown, why = no_code
+    #        Otherwise (Banyule, Manningham as at Dec 2026): use the road class:
+    #        tracks and unsealed/unnamed minor roads -> unknown, why = track
     share = r["state_share"]
     r["check"] = ""
     r.loc[(share > 0.2) & (share < 0.8), "check"] = "borderline"
     r["other_council"] = ""
+    r["why"] = ""
+    not_state = r["manager"] == "council"
     auth = first_present(r, C.VICMAP_AUTH_FIELDS, "authority")
-    if auth:
-        code = r[auth].astype("string").str.replace(r"\.0$", "", regex=True)
-        own = next((k for k, v in lga_codes.items() if v == council), None)
-        r.loc[(code == own) & (r["manager"] == "state"), "check"] = "disagree"
-        neighbour = code.isin([k for k in lga_codes if k != own]) & (r["manager"] == "council")
-        r.loc[neighbour, "other_council"] = code[neighbour].map(lga_codes).str.lower().str.replace(" ", "_")
+    code = (r[auth].astype("string").str.replace(r"\.0$", "", regex=True) if auth
+            else pd.Series(pd.NA, index=r.index, dtype="string"))
+    own = next((k for k, v in lga_codes.items() if v == council), None)
 
-        not_state = r["manager"] == "council"
-        coverage = code[not_state].notna().mean()
-        print(f"  Vicmap authority code filled in for {coverage:.0%} of non-state segments")
-        if coverage >= C.MIN_AUTH_COVERAGE:
-            r.loc[not_state & code.isna(), "manager"] = "unknown"
-            print("  -> using it: non-state segments with no code marked 'unknown'")
-        else:
-            print("  -> too sparse to use: all non-state segments left as 'council'")
+    other_org = not_state & code.notna() & ~code.isin(list(lga_codes))
+    r.loc[other_org, ["manager", "why"]] = ["unknown", "other_org"]
+
+    r.loc[(code == own) & (r["manager"] == "state"), "check"] = "disagree"
+    neighbour = code.isin([k for k in lga_codes if k != own]) & (r["manager"] == "council")
+    r.loc[neighbour, "other_council"] = code[neighbour].map(lga_codes).str.lower().str.replace(" ", "_")
+
+    coverage = code[not_state].notna().mean() if not_state.any() else 0
+    print(f"  Vicmap authority code filled in for {coverage:.0%} of non-state segments")
+    if coverage >= C.MIN_AUTH_COVERAGE:
+        rule = not_state & code.isna()
+        r.loc[rule, ["manager", "why"]] = ["unknown", "no_code"]
+        print("  -> using it: non-state segments with no code marked 'unknown'")
+    else:
+        cls = r["class_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+        sealed = r["road_seal"].astype(str).str.replace(r"\.0$", "", regex=True) == "1"
+        unnamed = r[first_present(r, C.ROAD_NAME_FIELDS, "")].fillna("Unnamed").isin(["", "Unnamed"])
+        track = cls.isin(C.TRACK_CLASS_CODES) | (cls.isin(C.MINOR_CLASS_CODES) & (~sealed | unnamed))
+        rule = (r["manager"] == "council") & (r["other_council"] == "") & track
+        r.loc[rule, ["manager", "why"]] = ["unknown", "track"]
+        print(f"  -> too sparse: used road class instead; {rule.sum()} track/minor segments marked 'unknown'")
+    if auth:
         print(f"  Cross-check: overlap result vs Vicmap '{auth}' (segment counts)")
         print(pd.crosstab(code.fillna("(blank)"), r["manager"]).to_string())
-    else:
-        print("  (No Vicmap authority field found, so no cross-check.)")
     print(f"  Flags: {r['check'].value_counts().to_dict()}  "
           f"neighbouring-council segments: {(r['other_council'] != '').sum()}")
 
@@ -157,6 +173,7 @@ def build_council(council, lga, lga_codes, roads, dtp):
         "share": r["state_share"].round(2),
         "check": r["check"],
         "other_council": r["other_council"],
+        "why": r["why"],
     }, geometry=r.geometry.simplify(C.SIMPLIFY_M), crs=C.METRIC_CRS).to_crs("EPSG:4326")
 
     # Review list for a person: one row per road name, worst first.
