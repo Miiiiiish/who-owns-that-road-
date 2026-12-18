@@ -13,10 +13,13 @@ Method (proportional-length overlap):
      mark roads on no public list as "unknown" instead of guessing "council".
      Where a council's roads aren't coded, tracks and unsealed/unnamed minor
      roads are marked "unknown" using Vicmap's road class.
+  6. Roads mostly inside a park or reserve (PARKRES) that aren't state or
+     Vicmap-coded council roads -> "park", with the park and its land manager.
 
 Outputs (in docs/data/, loaded by the website):
   roads_<council>.geojson     road lines with name + manager
   boundary_<council>.geojson  council outline
+  parks.geojson               park and reserve outlines (with manager)
   areas.json                  list of councils built, and data dates
 And in data/review/: review_<council>.csv, roads where the sources disagree.
 """
@@ -75,7 +78,7 @@ def council_polygon(lga, council):
     return shapely.union_all(hit.to_crs(C.METRIC_CRS).geometry.values)
 
 
-def build_council(council, lga, lga_codes, roads, dtp):
+def build_council(council, lga, lga_codes, roads, dtp, parks):
     print(f"\n=== {council}")
     boundary = council_polygon(lga, council)
 
@@ -83,6 +86,8 @@ def build_council(council, lga, lga_codes, roads, dtp):
     r = roads[roads.intersects(boundary)].copy()
     if "feature_type_code" in r.columns:
         r = r[~r["feature_type_code"].isin(C.EXCLUDE_FEATURE_TYPES)]
+    if "road_status" in r.columns:
+        r = r[~r["road_status"].astype(str).isin(C.EXCLUDE_ROAD_STATUS)]
     r["geometry"] = [only_lines(g) for g in r.intersection(boundary)]
     r = r[r.geometry.notna()].copy()
     r = r[r.length > 0.5].copy()
@@ -146,11 +151,58 @@ def build_council(council, lga, lga_codes, roads, dtp):
         rule = (r["manager"] == "council") & (r["other_council"] == "") & track
         r.loc[rule, ["manager", "why"]] = ["unknown", "track"]
         print(f"  -> too sparse: used road class instead; {rule.sum()} track/minor segments marked 'unknown'")
+    # (d) Freeways (Vicmap class 0) are never council roads. One that isn't on
+    #     DTP's list is a new section or a toll road: label it, send people to DTP.
+    cls0 = r["class_code"].astype(str).str.replace(r"\.0$", "", regex=True).isin(C.FREEWAY_CLASS_CODES)
+    fw = cls0 & (r["manager"] != "state")
+    r.loc[fw, ["manager", "why", "other_council"]] = ["unknown", "freeway", ""]
+    if fw.any():
+        print(f"  Freeway segments not on DTP's list: {fw.sum()} (labelled 'freeway')")
     if auth:
         print(f"  Cross-check: overlap result vs Vicmap '{auth}' (segment counts)")
         print(pd.crosstab(code.fillna("(blank)"), r["manager"]).to_string())
     print(f"  Flags: {r['check'].value_counts().to_dict()}  "
           f"neighbouring-council segments: {(r['other_council'] != '').sum()}")
+
+    # 6. Park roads: not a state road or a coded council road, and mostly inside
+    #    a park or reserve (PARKRES) -> manager "park", with the park's name and
+    #    land manager. Vicmap-coded council roads are left alone: Vicmap's own
+    #    code beats our inference.
+    r["park"] = ""
+    r["park_mgr"] = ""
+    r["park_key"] = ""
+    near_parks = parks[parks.intersects(boundary)]
+    if len(near_parks):
+        park_union = shapely.union_all(near_parks.geometry.values)
+        shapely.prepare(park_union)
+        in_share = shapely.length(shapely.intersection(r.geometry.values, park_union)) / r.length.values
+        coded_council = code.isin(list(lga_codes))
+        cls = r["class_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+        major = cls.isin(C.MAJOR_CLASS_CODES)   # freeways, highways, arterials: never park roads
+        candidate = ((r["manager"] != "state") & ~coded_council & ~major &
+                     (in_share >= C.PARK_SHARE_THRESHOLD))
+        # Which park: the one containing the middle of the road segment.
+        mids = gpd.GeoDataFrame(geometry=r.loc[candidate].geometry.interpolate(0.5, normalized=True),
+                                crs=C.METRIC_CRS)
+        hit = gpd.sjoin(mids, near_parks[["name", "manager", "geometry"]], predicate="within", how="left")
+        hit = hit[~hit.index.duplicated()]
+        found = hit["name"].notna()
+        idx = hit.index[found]
+        r.loc[idx, "manager"] = "park"
+        r.loc[idx, "why"] = ""
+        r.loc[idx, "park"] = hit.loc[idx, "name"].astype(str)
+        r.loc[idx, "park_mgr"] = hit.loc[idx, "manager"].astype(str)
+        r.loc[idx, "park_key"] = hit.loc[idx, "manager"].map(C.PARK_MANAGER_KEYS).fillna("")
+        # Sealed, named ordinary streets inside a park might be the park's or the
+        # council's (e.g. a street ending at a park): flag for a person to check.
+        sealed = r["road_seal"].astype(str).str.replace(r"\.0$", "", regex=True) == "1"
+        named = ~r[first_present(r, C.ROAD_NAME_FIELDS, "")].fillna("Unnamed").isin(["", "Unnamed"])
+        street = r.index.isin(idx) & cls.isin(["4", "5"]) & sealed & named
+        r.loc[street, "check"] = "park_street"
+        print(f"  Park roads: {len(idx)} segments, "
+              f"{r.loc[idx].length.sum()/1000:.1f} km, in {r.loc[idx, 'park'].nunique()} parks")
+        print("    by manager (km):",
+              (r.loc[idx].length.groupby(r.loc[idx, "park_mgr"]).sum() / 1000).round(1).to_dict())
 
     # Tidy for the web.
     name_field = first_present(r, C.ROAD_NAME_FIELDS, "road name")
@@ -174,10 +226,13 @@ def build_council(council, lga, lga_codes, roads, dtp):
         "check": r["check"],
         "other_council": r["other_council"],
         "why": r["why"],
+        "park": r["park"],
+        "park_mgr": r["park_mgr"],
+        "park_key": r["park_key"],
     }, geometry=r.geometry.simplify(C.SIMPLIFY_M), crs=C.METRIC_CRS).to_crs("EPSG:4326")
 
     # Review list for a person: one row per road name, worst first.
-    flagged = r[(r["check"] == "disagree") | (r["other_council"] != "") |
+    flagged = r[r["check"].isin(["disagree", "park_street"]) | (r["other_council"] != "") |
                 ((r["manager"] == "unknown") & (r["name"] != "Unnamed road"))]
     review = (flagged.assign(metres=flagged.length)
               .groupby(["name", "manager", "check", "other_council"], as_index=False)
@@ -218,10 +273,21 @@ def main():
 
     # Council codes, e.g. "356" -> "NILLUMBIK". Vicmap uses these as authority codes for councils.
     lga_codes = dict(zip(lga["lga_code"].astype(str), lga["lga_name"].str.upper().str.strip()))
-    areas = [build_council(c, lga, lga_codes, roads, dtp) for c in C.COUNCILS]
+    parks = gpd.read_file(C.RAW_DIR / "parkres.geojson").to_crs(C.METRIC_CRS)
+    parks["geometry"] = parks.geometry.buffer(0)  # repair any invalid polygons
+    areas = [build_council(c, lga, lga_codes, roads, dtp, parks) for c in C.COUNCILS]
+
+    # Park outlines for the map: every park touching a covered council.
+    covered = shapely.union_all([council_polygon(lga, c) for c in C.COUNCILS])
+    shown = parks[parks.intersects(covered)][["name", "manager", "geometry"]].copy()
+    shown = shown.dissolve(by=["name", "manager"], as_index=False)
+    shown["geometry"] = shown.geometry.simplify(10)
+    write_geojson(shown.to_crs("EPSG:4326"), C.SITE_DATA_DIR / "parks.geojson")
     meta = {"built_on": date.today().isoformat(),
             "data_downloaded_at": sources.get("downloaded_at"),
-            "method": {"buffer_m": C.BUFFER_M, "state_share_threshold": C.STATE_SHARE_THRESHOLD},
+            "method": {"buffer_m": C.BUFFER_M, "state_share_threshold": C.STATE_SHARE_THRESHOLD,
+                       "park_share_threshold": C.PARK_SHARE_THRESHOLD},
+            "parks_file": "data/parks.geojson",
             "sources": {k: v for k, v in sources.items() if isinstance(v, dict)},
             "areas": areas}
     (C.SITE_DATA_DIR / "areas.json").write_text(json.dumps(meta, indent=2))

@@ -1,92 +1,52 @@
 name,manager,check,other_council,segments,metres,mean_share,vicmap_ufi
-Mt Everard Track,unknown,,,6,7049.0,0.0,62029697 62029698 62909582 65666056 65666057 68723628
-Running Creek Track,unknown,,,2,6611.0,0.0,62029708 68723257
-Aqueduct Track,unknown,,,10,5453.0,0.0,61448859 61448860 61448864 61448865 61448866 61448867 61448868 61448869 61448870 61456543
-Mt Jerusalem Track,unknown,,,1,4609.0,0.0,68764671
-Old Kinglake Road,unknown,,,1,4412.0,0.0,70233209
-Watsons Creek Track,unknown,,,6,4128.0,0.0,58193736 58193747 61466223 75318704 75318705 75318706
-Mckimmies Track,unknown,,,8,3543.0,0.0,58415904 61472246 61472247 68723128 68723131 70233589 70233590 70233596
 Henley Bridge Road,unknown,,,7,3418.0,0.0,61257951 61257952 61465815 75318703 75320349 75320350 75320521
-Happy Valley Track,unknown,,,12,3391.0,0.0,57984639 57986586 57986587 57986687 57986688 57986689 58192903 58192904 58493160 62909557 65666082 65666083
-Roberts Track,unknown,,,7,3388.0,0.0,58038477 58192877 59707171 59707173 59707186 65666069 65666070
-Simpson Road,unknown,,,7,3210.0,0.0,63454016 63454017 63454018 63454019 63454020 70056462 70233455
-Mt Sugarloaf Road,unknown,,,3,2671.0,0.0,68723124 70056446 70233180
-Calwell Track,unknown,,,5,2191.0,0.0,61448863 61448871 61465433 61465453 61465454
-Glynns Track,unknown,,,3,2190.0,0.0,57986885 57986886 76420515
-Masons Falls Road,unknown,,,8,2176.0,0.0,56804597 56804598 56804599 56804601 56804602 56804610 70233176 70233178
-Ridge Track,unknown,,,4,2123.0,0.0,57986893 58038479 65666160 70056413
+Mt Sugarloaf Road,park,park_street,,3,2671.0,0.0,68723124 70056446 70233180
+Mckimmies Track,unknown,,,5,2236.0,0.0,58415904 61472246 61472247 68723128 68723131
+Masons Falls Road,park,park_street,,8,2176.0,0.0,56804597 56804598 56804599 56804601 56804602 56804610 70233176 70233178
 Skyline Road,council,,yarra_ranges,17,2119.0,0.0,76843679 76843680 76843691 76843800 76843801 76843802 76937816 76937817 76937818 76937819 76937820 76937821 76937822 76937823 76937824 76937825 76937826
-Rifle Range Track,unknown,,,3,1927.0,0.0,60535177 65666020 68723132
-Yanakie Paddock Track,unknown,,,7,1877.0,0.0,61461637 61465237 61465238 61465239 61465240 65666131 65666132
-Tuan Track,unknown,,,12,1797.0,0.0,61462574 61462575 61462576 61462577 61462578 61462579 61462580 61462581 65666062 65666063 65666071 65666072
-Boundary Track,unknown,,,3,1734.0,0.0,56804589 62029702 70056469
+Simpson Road,unknown,,,3,2044.0,0.0,63454016 63454018 63454020
+Aqueduct Track,unknown,,,8,1955.0,0.0,61448859 61448860 61448864 61448865 61448866 61448867 61448868 61448870
+Calwell Track,unknown,,,4,1898.0,0.0,61448863 61465433 61465453 61465454
 Rob Roy Fire Track,unknown,,,3,1701.0,0.0,57986963 60851399 72754377
-Mackelroy Track,unknown,,,2,1653.0,0.0,57452826 57452837
-Wallaby Trail,unknown,,,2,1495.0,0.0,62029707 68722947
-Cookson Hill Track,unknown,,,2,1476.0,0.1,58194117 62909556
 Finks Road,unknown,,,5,1465.0,0.0,57986670 68765442 70233593 76420378 76420379
-Beardsell Track,unknown,,,4,1434.0,0.0,57986600 62029742 65666075 65666076
-Stuchbury Track,unknown,,,1,1280.0,0.0,57987017
-Aeroplane Track,unknown,,,3,1272.0,0.0,61472213 61472214 61472237
-Clear Hill Track,unknown,,,2,1203.0,0.0,57452823 57452824
-Blue Lake Circuit,unknown,,,1,1150.0,0.0,62910075
-Clarke Road Track,unknown,,,2,1130.0,0.0,57452841 59958333
-Mooney Track,unknown,,,4,1051.0,0.0,57452838 57452839 57452840 57452849
-Five Mile Creek Track,unknown,,,8,997.0,0.0,57986631 57986726 57986727 57986934 58050838 58050839 70233595 70233598
-Yellow Gum Ridge Track,unknown,,,1,926.0,0.0,57452829
-Henrys Track,unknown,,,5,894.0,0.0,57986927 58192898 58193176 58193745 58194109
+Ridge Track,unknown,,,1,1434.0,0.0,70056413
+Simpson Road,park,park_street,,4,1165.0,0.0,63454017 63454019 70056462 70233455
+Roberts Track,unknown,,,3,1066.0,0.0,58038477 58192877 59707173
+Watsons Creek Track,unknown,,,3,950.0,0.0,61466223 75318704 75318705
 Progress Road,council,,banyule,7,889.0,0.0,76937831 76937832 76937835 76937836 76937837 76937838 76937839
 Sugarloaf Track,unknown,,,3,875.0,0.0,57502310 57502311 58248632
-Goldsworthy Lane,unknown,,,3,828.0,0.0,57502166 57986665 57986666
+Tuan Track,unknown,,,5,833.0,0.0,61462575 61462577 61462578 61462579 65666071
 Wendy Way,unknown,,,2,828.0,0.0,62029743 68765766
 Wongaburra Way,unknown,,,2,777.0,0.0,61465617 61466004
 Black Calf Creek Road,unknown,,,2,767.0,0.0,61459355 61473356
 Happy Hollow Track,unknown,,,1,760.0,0.0,57452836
-Ridge Picnic Area Road,unknown,,,3,735.0,0.0,57985541 57985554 70233447
 Main Road,state,disagree,,8,694.0,1.0,73381007 73381107 73381109 73381187 73381194 73381437 73381883 75319537
-Laughingwaters Track,unknown,,,3,623.0,0.0,57986890 57986891 57986892
-Osheas Track,unknown,,,3,612.0,0.0,57986916 59761377 61774270
-Goodenia Track,unknown,,,1,600.0,0.0,56804591
 Alfred Place,unknown,,,1,563.0,0.0,75320480
-Little Watsons Creek Track,unknown,,,1,563.0,0.0,58193746
-Lamers Track,unknown,,,1,554.0,0.0,61472240
-St Eschelles Track,unknown,,,1,547.0,0.0,57452852
-Ankle Track,unknown,,,1,541.0,0.0,57452830
 Plenty - Metropolitan Ring Out Ramp On,unknown,borderline,,1,541.0,0.6,75878601
-Janefield North Spur Track,unknown,,,2,532.0,0.0,57452818 57452825
 Watsons Road,unknown,,,2,524.0,0.0,61473573 61473574
-Bullen Bullen Track,unknown,,,1,521.0,0.0,57986622
-Ashley Road Track,unknown,,,1,506.0,0.0,76420383
+Ashley Road Track,park,park_street,,1,506.0,0.0,76420383
 Kangaroo Ground - St Andrews Road,state,disagree,,4,501.0,1.0,73381190 73382067 75319320 75319321
-Caitlins Track,unknown,,,3,499.0,0.0,61448861 61448862 61465181
 Southern Spur Trail,unknown,,,4,494.0,0.0,61465196 61465329 61465330 61465331
 Caledonia Street,state,disagree,,7,492.0,1.0,73379670 73379671 73379672 73379673 73379674 76443958 76443959
 Haffenden Lane,unknown,,,1,487.0,0.0,61449381
 Diamond Boulevard,unknown,,,9,476.0,0.0,53168391 53168393 53168394 53168396 72761780 72761782 72761783 72761784 72761786
 Donaldson Road,unknown,,,3,459.0,0.0,61465655 75320481 75320482
 Metropolitan Ring Out - Greensborough Ramp Of,unknown,borderline,,1,458.0,0.47,75878595
-Mt Jerusalem Road,unknown,,,2,456.0,0.0,62029711 68724198
-Rosella Track,unknown,,,5,454.0,0.0,61462471 61465488 61465489 65666078 65666079
+Five Mile Creek Track,unknown,,,5,456.0,0.0,57986726 57986934 58050839 70233595 70233598
 Inlet Road,unknown,,,3,437.0,0.0,57986554 57986909 62909650
+Ridge Picnic Area Road,park,park_street,,2,434.0,0.0,57985541 57985554
 Chase Road,unknown,,,4,430.0,0.0,62905694 75320348 75320488 75320489
-Janefield North Ridge Track,unknown,,,2,420.0,0.0,57452820 57452821
-Tank Track,unknown,,,2,411.0,0.0,57986603 57986604
-Ashley Spur Track,unknown,,,1,404.0,0.0,57452848
 Research - Warrandyte Road,state,disagree,,2,398.0,1.0,73381091 73382087
+Mooney Track,unknown,,,1,397.0,0.0,57452838
 Kangaroo Ground - Warrandyte Road,state,disagree,,4,380.0,1.0,73381199 73381891 75319425 75319426
 Main Hurstbridge Road,state,disagree,,3,370.0,1.0,73380265 73380266 73380267
-Pullen Track,unknown,,,2,357.0,0.1,57386493 57386494
 Ashmore Road,unknown,,,3,355.0,0.0,57982471 57985549 63454021
-Morrisons Track,unknown,,,1,354.0,0.0,76420517
 Green Place,unknown,,,3,345.0,0.0,20889414 57884848 57884849
-Lawler Track,unknown,,,2,343.0,0.0,57452844 76420382
 River Gum Close,unknown,,,7,341.0,0.0,20891459 20891460 20891462 20891463 20903110 57533114 61774280
-Bullion Rise,unknown,,,5,319.0,0.0,76102565 76102566 76102567 76102568 76102569
-Smiths Gully Track,unknown,,,1,315.0,0.0,65666065
-Rifle Range Road,unknown,,,7,276.0,0.0,61440550 61440551 61459480 61461632 61461633 61462341 68723029
+Ridge Picnic Area Road,unknown,,,1,301.0,0.0,70233447
+Happy Valley Track,unknown,,,3,293.0,0.0,57986687 58192904 65666083
 Bates Road,unknown,,,2,273.0,0.0,61466324 61466325
 Boundary Road,unknown,,,1,268.0,0.0,76385175
-Luscombe Drive,unknown,,,2,268.0,0.0,58248594 61837277
 Greenhills Crescent,unknown,,,1,257.0,0.0,76867507
 Melissa Close,unknown,,,3,248.0,0.02,57981078 57984457 57984458
 Main Street,state,disagree,,2,247.0,1.0,75320427 75320428
@@ -97,17 +57,15 @@ Kerala Place,unknown,,,1,235.0,0.0,56688369
 Treetops Close,unknown,,,1,232.0,0.03,65671172
 Prominence Court,unknown,,,1,227.0,0.0,56003965
 Knights Track,unknown,,,2,214.0,0.0,57386492 57386496
-Mine Hill Rise,unknown,,,1,211.0,0.0,55119047
 Barrel Rise,unknown,,,2,204.0,0.06,56727191 56810721
 Colan Road,unknown,,,6,200.0,0.0,57986086 75320351 75320352 75320353 75320483 75320484
 Haven Lane,unknown,,,5,199.0,0.0,20891464 20891465 20891466 20891468 58248600
 Skyline Road,unknown,,,1,198.0,0.0,57983921
 Pinchgut Lane,unknown,,,1,198.0,0.0,68724249
-Resource Court,unknown,,,1,197.0,0.0,72651579
 Woodland Way,unknown,,,1,189.0,0.03,53168117
 Rob Roy Track,unknown,,,3,187.0,0.0,57986912 72754378 72754379
 Kinloch Gardens,unknown,,,1,178.0,0.0,57244244
-Plenty Views Boulevard,unknown,,,1,170.0,0.0,76791805
+Lawler Track,park,park_street,,1,171.0,0.0,76420382
 Main Road,unknown,,,2,167.0,0.08,56723690 58193557
 Gills Road,state,disagree,,1,164.0,1.0,75320410
 Weidlich Road,council,,banyule,2,162.0,0.0,76867494 76867495
@@ -115,7 +73,6 @@ Broad Gully Road,unknown,,,1,161.0,0.0,58193429
 Marriott Lane,unknown,,,3,161.0,0.01,57986071 62905763 75320354
 Bennington Rise,unknown,,,1,158.0,0.0,56999402
 Cooinda Place,unknown,,,1,154.0,0.0,40648844
-Ivanhoe Girls Track,unknown,,,1,153.0,0.0,61456676
 Osborne Road,unknown,,,1,153.0,0.0,74490924
 Englewood Place,unknown,,,1,153.0,0.0,57982271
 Ridge Road,unknown,,,1,150.0,0.0,16198041
@@ -128,23 +85,23 @@ Harrington Street,unknown,,,1,138.0,0.0,61465744
 Harmony Drive,unknown,,,1,137.0,0.0,20903111
 Diamond Creek Road,unknown,borderline,,4,137.0,0.26,53168406 53168410 53168465 53524746
 Greensborough - Metropolitan Ring In Ramp On,unknown,,,1,133.0,0.0,75878599
-Shovel Court,unknown,,,1,125.0,0.0,72651580
 Bells Hill Road,state,disagree,,3,121.0,1.0,75319328 75319329 75319330
 The Boulevard,unknown,,,1,121.0,0.0,57502400
 Mackillop Drive,unknown,,,2,116.0,0.03,53168336 53168337
-Bluebell Court,unknown,,,1,114.0,0.0,74673962
-Golden Myrtle Court,unknown,,,1,111.0,0.0,73095691
 Cooraminta Place,unknown,,,1,89.0,0.0,76420386
 White Gum Place,unknown,,,1,86.0,0.05,56086197
 Wingrove Mews,unknown,,,1,84.0,0.06,75320347
+Rifle Range Road,unknown,,,3,84.0,0.0,61461632 61461633 61462341
+Henrys Track,unknown,,,3,83.0,0.0,58192898 58193176 58193745
 Kangaroo Ground - Warrandyte Road,unknown,,,1,82.0,0.04,58193446
-Macs Road,unknown,,,1,78.0,0.0,62909306
 Cherry Tree Road,unknown,,,1,77.0,0.0,53169330
 Brushtail Close,unknown,,,2,75.0,0.0,56927538 56927539
 Penny Lane,unknown,,,1,74.0,0.05,58653331
 Dudley Row,unknown,,,1,72.0,0.0,77127778
+Rifle Range Track,unknown,,,1,71.0,0.0,65666020
 Element Way,unknown,,,1,68.0,0.0,62993782
 Botte Court,unknown,,,1,67.0,0.0,58248619
+Tank Track,unknown,,,1,66.0,0.0,57986604
 Wenborn Court,unknown,,,1,64.0,0.06,56906318
 Eucalyptus Road,unknown,,,1,62.0,0.0,72747118
 Breeze Way,unknown,,,1,62.0,0.09,58248591
@@ -170,6 +127,7 @@ Main Street,unknown,borderline,,2,44.0,0.29,53168468 53168476
 Emerald Court,unknown,,,1,43.0,0.0,53168398
 Civic Drive,unknown,borderline,,1,43.0,0.29,53167843
 Cookson Hill Track,unknown,borderline,,1,42.0,0.21,46257807
+Yanakie Paddock Track,unknown,,,1,38.0,0.0,61465237
 Hawkes Road,unknown,,,2,38.0,0.0,57501049 57501050
 Old Diamond Creek Road,unknown,,,1,37.0,0.0,57501138
 Mcintosh Court,unknown,,,1,37.0,0.0,53168340
@@ -181,8 +139,11 @@ Kierce Court,unknown,,,1,31.0,0.0,53168343
 Tomashe Court,unknown,,,1,30.0,0.0,53168344
 Cowin Street,unknown,,,1,30.0,0.12,70593370
 Parsons Road,unknown,,,1,30.0,0.0,58248734
+Mt Everard Track,unknown,,,3,28.0,0.0,62029697 62029698 65666057
 Yaralla Road,unknown,,,1,27.0,0.0,61466304
+Cookson Hill Track,unknown,,,1,26.0,0.19,58194117
 Main Street,unknown,,,1,23.0,0.16,53168467
+Pullen Track,unknown,,,1,23.0,0.2,57386494
 Mt Everard Track,unknown,borderline,,1,22.0,0.39,46257809
 Knights Track,unknown,borderline,,1,21.0,0.21,57386495
 Stone Street,unknown,borderline,,1,21.0,0.31,57982170
@@ -192,6 +153,7 @@ Brushtail Close,unknown,borderline,,1,19.0,0.25,56927537
 Silver Street,unknown,,,1,18.0,0.0,57501401
 Herberts Lane,unknown,,,1,18.0,0.0,70360823
 Plenty River Drive,unknown,borderline,,1,17.0,0.59,57982397
+Laughingwaters Track,unknown,,,1,17.0,0.0,57986891
 Metropolitan Ring Road,unknown,,,1,16.0,0.0,75878597
 Monterey Close,unknown,borderline,,1,16.0,0.29,56927542
 River Avenue,unknown,borderline,,1,16.0,0.7,70233363
@@ -200,7 +162,6 @@ Perversi Avenue,unknown,borderline,,1,15.0,0.68,53168827
 Sunrise Drive,unknown,borderline,,1,15.0,0.65,57982641
 Main Road,unknown,borderline,,1,15.0,0.67,75320346
 Oldstead Road,unknown,borderline,,1,15.0,0.68,57982398
-Osheas Road,unknown,,,1,14.0,0.0,61774271
 Nicholas Lane,unknown,,,1,14.0,0.0,62905713
 Faneco Road,state,disagree,,1,13.0,0.78,73381225
 Challenger Street,unknown,,,1,12.0,0.0,57983091
@@ -211,9 +172,11 @@ Bruce Street,state,disagree,,1,11.0,1.0,76443989
 Highpoint Crescent,unknown,,,1,11.0,0.0,57501399
 One Tree Hill Road,unknown,,,1,10.0,0.0,61462442
 Brenda Road,state,disagree,,1,10.0,0.72,75319353
+Caitlins Track,unknown,,,1,9.0,0.0,61448862
 Floods Road,state,disagree,,1,9.0,1.0,75320107
 Mclaughlans Lane,unknown,borderline,,1,8.0,0.53,53170248
 Grand Boulevard,unknown,borderline,,1,8.0,0.67,57985382
+Rosella Track,unknown,,,1,7.0,0.0,61462471
 Unnamed road,state,disagree,,1,7.0,1.0,75320390
 Breakneck,unknown,,,1,5.0,0.0,58248862
 Pymm Avenue,unknown,,,1,3.0,0.0,60117029

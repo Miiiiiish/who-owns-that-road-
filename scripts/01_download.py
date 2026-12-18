@@ -6,6 +6,7 @@ Step 1: download the raw data into data/raw/.
 Downloads:
   - Vicmap council (LGA) boundaries for the download box   (Vicmap WFS)
   - Vicmap road lines for the download box                 (Vicmap WFS)
+  - Parks and conservation reserves for the download box   (Vicmap WFS, PARKRES)
   - DTP Managed Roads, statewide                           (DTP open data, GeoJSON)
   - Each dataset's catalogue record (licence, last updated) for attribution
 
@@ -37,7 +38,7 @@ def check_wfs_layers():
     names = [el.text for el in ET.fromstring(xml).iter() if el.tag.endswith("}Name") and el.text]
     (C.RAW_DIR / "vicmap_wfs_layer_names.txt").write_text("\n".join(sorted(set(names))))
     ok = True
-    for wanted in (C.VICMAP_ROAD_LAYER, C.VICMAP_LGA_LAYER):
+    for wanted in (C.VICMAP_ROAD_LAYER, C.VICMAP_LGA_LAYER, C.VICMAP_PARK_LAYER):
         if wanted in names:
             print(f"  OK   {wanted}")
             continue
@@ -126,6 +127,7 @@ def datavic_records(sources):
     for key, slug in {
         "vicmap_road": "vicmap-transport-road-line",
         "vicmap_lga": "vicmap-admin-local-government-area-lga-polygon-aligned-to-property",
+        "parkres": "parks-and-conservation-reserves-parkres",
     }.items():
         try:
             sources[key] = summarise(ckan_record(api, slug), C.VICMAP_WFS_URL)
@@ -140,6 +142,8 @@ def main():
     check_wfs_layers()
     print("Downloading council boundaries...")
     download_wfs(C.VICMAP_LGA_LAYER, "vicmap_lga.geojson")
+    print("Downloading parks and reserves...")
+    download_wfs(C.VICMAP_PARK_LAYER, "parkres.geojson")
     print("Downloading Vicmap road lines (can take a few minutes)...")
     download_wfs(C.VICMAP_ROAD_LAYER, "vicmap_roads.geojson")
     download_dtp_managed_roads(sources)

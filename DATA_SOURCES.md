@@ -37,13 +37,23 @@ Checked 17 December 2026 by downloading each dataset and reading its catalogue r
 - Accessed via: CKAN API `package_show?id=dtp-managed-roads`, GeoJSON resource (download URL is looked up each run)
 - Fields present (verified): `DEC_NAME`, `DEC_TYPE`, `RD_NAME`, `RD_TYPE`, `LOCAL_NAME`, `CLASSN`, `RMACLASS`, `RD_NUM`, `LOCALITY` and others. Only the line geometry is used for now.
 
-## 4. Background map and address search (third party)
+## 4. Parks and Conservation Reserves (PARKRES)
+
+- Catalogue: https://discover.data.vic.gov.au/dataset/parks-and-conservation-reserves-parkres
+- Publisher (per DataVic record): Department of Energy, Environment and Climate Action
+- Licence: Creative Commons Attribution 4.0 International (verified from DataVic API). Record last modified 8 Dec 2026.
+- Accessed via: same WFS, layer `open-data-platform:parkres` (verified)
+- Fields used (verified): `name` (e.g. "Warrandyte State Park"), `manager`. Values seen in our area: Parks Victoria, Parks Victoria as COM, Parks Victoria MSA Schedule 4 Third Party Land, Committee of Management, DEECA, Melbourne Water Corporation, Other Government Authority.
+- Not used yet: Public Land Management (PLM25, layer `open-data-platform:plm25`) has wider public land (creek frontages, water production land) with a `mng_spec` manager field. A possible next step.
+- Vicmap road fields also now used: `road_status` ("P" left off the map; **GUESS** that P = proposed) and `class_code` 0 treated as freeway (**GUESS**, consistent with every freeway segment checked).
+
+## 5. Background map and address search (third party)
 
 - Map tiles: OpenStreetMap (`tile.openstreetmap.org`). Attribution required. Their tile usage policy allows light use; if traffic grows, switch to another tile provider.
 - Address search: Nominatim (`nominatim.openstreetmap.org`). Usage policy: at most 1 request per second, no search-as-you-type, attribution required. The site only searches when the Search button is pressed.
 - Later: consider Vicmap Address as a Victorian government alternative for search.
 
-## 5. Contacts (`docs/data/contacts.json`)
+## 6. Contacts (`docs/data/contacts.json`)
 
 Entered from search results of the official sites. **Not yet checked by a person on the live pages**,
 so `verified` is `false` and the site shows a warning.
@@ -53,4 +63,7 @@ so `verified` is `false` and the site shows a warning.
 - Banyule City Council: 03 9490 4222, enquiries@banyule.vic.gov.au. Check at https://www.banyule.vic.gov.au/Contact-us
 - Manningham Council: 03 9840 9333, manningham@manningham.vic.gov.au. Check at https://www.manningham.vic.gov.au/contact-us
 - No after-hours numbers found for Banyule or Manningham.
+- Parks Victoria: 13 1963, info@parks.vic.gov.au. Check at https://www.parks.vic.gov.au/contact-us
+- Melbourne Water: 131 722 (urgent issues). No general email used. Check at https://www.melbournewater.com.au/about/contact-us
+- DEECA: no contact listed (number couldn't be confirmed).
 - Department of Transport and Planning: 13 11 70 (24 hours) and online form. Check at https://transport.vic.gov.au/contact-us/road-issues-and-enquiries

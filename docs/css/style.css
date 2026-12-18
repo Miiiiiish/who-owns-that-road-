@@ -3,6 +3,7 @@
   --state: #1f4e9c;    /* dark blue */
   --council: #e07b00;  /* orange: distinguishable from blue for common colour blindness */
   --unknown: #7a7a7a;  /* grey, dashed on the map */
+  --park: #2e7d32;     /* green */
   --text: #1a1a1a;
   --muted: #555;
   --bg: #ffffff;
@@ -73,6 +74,7 @@ a { color: #0b5cad; }
 .result .manager { font-weight: 600; padding-left: .6rem; border-left: 6px solid var(--council); }
 .result .manager.state { border-left-color: var(--state); }
 .result .manager.unknown { border-left-color: var(--unknown); }
+.result .manager.park { border-left-color: var(--park); }
 .result dl { margin: .75rem 0 0; }
 .result dt { font-weight: 600; margin-top: .5rem; }
 .result dd { margin: 0; }
@@ -87,6 +89,8 @@ a { color: #0b5cad; }
 .swatch.state { height: 6px; background: var(--state); }
 .swatch.council { height: 4px; background: var(--council); }
 .swatch.unknown { height: 0; border-top: 3px dashed var(--unknown); }
+.swatch.park { height: 4px; background: var(--park); }
+.swatch.parkarea { height: .9rem; background: rgba(76,175,80,.18); border: 1px solid rgba(46,125,50,.4); }
 .swatch.boundary { height: 3px; background: #6a3d9a; opacity: .5; }
 
 .site-footer { border-top: 1px solid #ddd; padding-bottom: 2rem; font-size: .95rem; }

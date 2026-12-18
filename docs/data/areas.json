@@ -3,8 +3,10 @@
   "data_downloaded_at": "2026-12-17T23:07:02+00:00",
   "method": {
     "buffer_m": 5,
-    "state_share_threshold": 0.7
+    "state_share_threshold": 0.7,
+    "park_share_threshold": 0.5
   },
+  "parks_file": "data/parks.geojson",
   "sources": {
     "dtp_managed_roads": {
       "title": "DTP Managed Roads",
@@ -29,6 +31,15 @@
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "metadata_modified": "2026-11-30T04:00:27.235397",
       "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+    },
+    "parkres": {
+      "title": "Parks and Conservation Reserves (PARKRES)",
+      "organisation": "Department of Energy, Environment and Climate Action",
+      "licence": "Creative Commons Attribution 4.0 International",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "metadata_modified": "2026-12-08T08:09:41.605260",
+      "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs",
+      "downloaded_at": "2026-12-18T00:56:52+00:00"
     }
   },
   "areas": [
@@ -39,13 +50,15 @@
       "boundary_file": "data/boundary_nillumbik.geojson",
       "segments": {
         "council": 4117,
-        "unknown": 2279,
-        "state": 812
+        "unknown": 2073,
+        "state": 812,
+        "park": 192
       },
       "km": {
         "council": 784.2,
+        "park": 87.3,
         "state": 122.7,
-        "unknown": 563.4
+        "unknown": 474.5
       }
     },
     {
@@ -54,14 +67,16 @@
       "roads_file": "data/roads_banyule.geojson",
       "boundary_file": "data/boundary_banyule.geojson",
       "segments": {
-        "council": 5472,
-        "state": 740,
-        "unknown": 309
+        "council": 5387,
+        "state": 738,
+        "unknown": 314,
+        "park": 5
       },
       "km": {
-        "council": 592.3,
-        "state": 76.6,
-        "unknown": 20.6
+        "council": 577.7,
+        "park": 0.7,
+        "state": 76.5,
+        "unknown": 23.7
       }
     },
     {
@@ -70,14 +85,16 @@
       "roads_file": "data/roads_manningham.geojson",
       "boundary_file": "data/boundary_manningham.geojson",
       "segments": {
-        "council": 5050,
-        "state": 1060,
-        "unknown": 642
+        "council": 4938,
+        "state": 1056,
+        "unknown": 451,
+        "park": 259
       },
       "km": {
-        "council": 642.0,
-        "state": 126.1,
-        "unknown": 102.4
+        "council": 626.7,
+        "park": 44.2,
+        "state": 126.0,
+        "unknown": 68.1
       }
     }
   ]

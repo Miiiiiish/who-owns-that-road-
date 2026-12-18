@@ -31,6 +31,9 @@ VICMAP_WFS_URL = "https://opendata.maps.vic.gov.au/geoserver/wfs"
 # every run and prints close matches if they change.
 VICMAP_ROAD_LAYER = "open-data-platform:tr_road"
 VICMAP_LGA_LAYER = "open-data-platform:lga_polygon"
+# CHECKED: Parks and Conservation Reserves (PARKRES, published by DEECA).
+# Fields used: name, manager (e.g. "Parks Victoria", "Melbourne Water Corporation").
+VICMAP_PARK_LAYER = "open-data-platform:parkres"
 
 # CHECKED: field holding the road name (e.g. "Main Hurstbridge Road").
 # The first one that exists in the data is used.
@@ -39,6 +42,11 @@ ROAD_NAME_FIELDS = ["ezi_road_name_label"]
 # CHECKED: the Vicmap road layer also holds walking trails and footbridges
 # (feature_type_code). They are not roads, so leave them off the map.
 EXCLUDE_FEATURE_TYPES = ["trail", "foot_bridge"]
+
+# road_status values to leave off the map. "P" is almost certainly "proposed"
+# (GUESS: not confirmed from the product description): 112 of the 117 North
+# East Link segments, still under construction in Dec 2026, have it.
+EXCLUDE_ROAD_STATUS = ["P"]
 
 # CHECKED: responsible road authority code in Vicmap. Only filled in for some
 # areas (mostly Nillumbik as at Dec 2026). Council codes match lga_code
@@ -80,6 +88,30 @@ MIN_AUTH_COVERAGE = 0.5
 # wrongly caught 13 km of council roads (about 2%).
 TRACK_CLASS_CODES = ["7", "9"]   # always treated as tracks
 MINOR_CLASS_CODES = ["6"]        # treated as tracks when unsealed or unnamed
+
+# A road that isn't a state road or a coded council road counts as a park road
+# when at least this share of its length lies inside a park or reserve.
+# (Public road reserves are normally cut out of park boundaries, so roads
+# through a park on a road reserve score low here and stay council/state.)
+PARK_SHARE_THRESHOLD = 0.5
+# Vicmap road classes never treated as park roads (major roads such as the
+# North East Link corridor through Yarra Valley Parklands). Meanings of
+# class_code are NOT confirmed from the product description; in our data
+# classes 0-3 are freeways, highways and main roads.
+MAJOR_CLASS_CODES = ["0", "1", "2", "3"]
+# Freeways (GUESS: class 0 = freeway; every North East Link and freeway segment
+# we looked at has it). Never shown as council roads.
+FREEWAY_CLASS_CODES = ["0"]
+
+# PARKRES "manager" values -> contact key in docs/data/contacts.json ("land_managers").
+# Managers not listed here (e.g. "Committee of Management", "DEECA") are shown
+# by name, with no contact details.
+PARK_MANAGER_KEYS = {
+    "Parks Victoria": "parks_victoria",
+    "Parks Victoria as COM": "parks_victoria",
+    "Parks Victoria MSA Schedule 4 Third Party Land": "parks_victoria",
+    "Melbourne Water Corporation": "melbourne_water",
+}
 
 # Map file size controls: simplify lines (metres) and round coordinates.
 SIMPLIFY_M = 2

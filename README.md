@@ -18,11 +18,12 @@ who-owns-that-road-/
     data/                Small, map-ready files the website loads
       roads_<council>.geojson     roads with name and manager
       boundary_<council>.geojson  council outline
+      parks.geojson               park and reserve outlines, with manager
       areas.json                  which councils are built, data dates and sources
       contacts.json               contact details (edited by hand, checked by a person)
   scripts/               Python that turns raw government data into the files in docs/data
     config.py            All settings in one place (layer names, field names, method dials)
-    01_download.py       Downloads raw data into data/raw
+    01_download.py       Downloads raw data into data/raw (roads, council and park boundaries, DTP roads)
     02_inspect.py        Prints the field names and values in the raw data
     03_build.py          Works out who manages each road, writes docs/data and data/review
     requirements.txt     Python packages needed
@@ -74,7 +75,14 @@ Then commit the changed files in `docs/data/` and `data/review/`.
    - the council's roads aren't coded (Banyule, Manningham) and Vicmap's road class says it's
      a track or an unsealed/unnamed minor road. Tested on Nillumbik: about 2% of council
      road length is wrongly caught by this rule, and some private roads are missed.
-4. **Flags**: sections where the two sources disagree, near-intersection stubs, and boundary
+4. **Park roads**: a road that isn't a state road or a Vicmap-coded council road, and lies at
+   least 50% inside a park or reserve (PARKRES), is shown as a park road with the park's name and
+   manager (Parks Victoria, Melbourne Water, etc.). Sealed, named streets caught this way are
+   flagged "may be the council" and listed for review.
+5. **Freeways and proposed roads**: Vicmap freeway segments (class 0) that aren't on DTP's list
+   point people to DTP rather than the council. Proposed roads (road status "P", e.g. North East
+   Link while under construction) are left off the map.
+6. **Flags**: sections where the two sources disagree, near-intersection stubs, and boundary
    roads managed by a neighbouring council are flagged on the site and listed in
    `data/review/`.
 

@@ -15,8 +15,8 @@
 (function () {
   "use strict";
 
-  var COLOURS = { state: "#1f4e9c", council: "#e07b00", unknown: "#7a7a7a" };
-  var WEIGHTS = { state: 5, council: 3, unknown: 2 };
+  var COLOURS = { state: "#1f4e9c", council: "#e07b00", park: "#2e7d32", unknown: "#7a7a7a" };
+  var WEIGHTS = { state: 5, council: 3, park: 3, unknown: 2 };
   var NEAREST_ROAD_MAX_M = 200;
   var NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
   // Rough box around Victoria (west, north, east, south) so searches stay in Victoria.
@@ -62,7 +62,9 @@
       var meta = res[0];
       contacts = res[1];
       showDataDate(meta);
-      return Promise.all(meta.areas.map(loadArea));
+      // Parks first, so they sit underneath the roads.
+      var parks = meta.parks_file ? getJSON(meta.parks_file).then(addParks) : Promise.resolve();
+      return parks.then(function () { return Promise.all(meta.areas.map(loadArea)); });
     })
     .then(function () {
       document.getElementById("coverage-list").textContent =
@@ -76,6 +78,14 @@
       setResult("<h2>Road details</h2><p class='notice'>Sorry, the map data didn't load. " +
                 "Please try again later.</p>");
     });
+
+  // Faint green park and reserve areas (not tappable: tapping selects roads).
+  function addParks(gj) {
+    L.geoJSON(gj, {
+      style: { color: "#2e7d32", weight: 1, opacity: 0.4, fillColor: "#4caf50", fillOpacity: 0.12 },
+      interactive: false
+    }).addTo(map);
+  }
 
   function loadArea(area) {
     return Promise.all([getJSON(area.boundary_file), getJSON(area.roads_file)])
@@ -122,6 +132,12 @@
     resultEl.innerHTML = html;
   }
 
+  // "WARRANDYTE STATE PARK" or "Warrandyte State Park" -> "Warrandyte State Park"
+  function titleCase(s) {
+    if (s !== s.toUpperCase()) return s;
+    return s.toLowerCase().replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); });
+  }
+
   function councilName(slug) {
     var c = contacts && contacts.councils[slug];
     if (c) return c.name;
@@ -152,6 +168,16 @@
     return "<dl>" + rows + "</dl>" + warn;
   }
 
+  // Park manager names from the PARKRES data, in plain words.
+  var PARK_MANAGER_NAMES = {
+    "Parks Victoria as COM": "Parks Victoria",
+    "Parks Victoria MSA Schedule 4 Third Party Land": "Parks Victoria",
+    "Melbourne Water Corporation": "Melbourne Water",
+    "Committee of Management": "a committee of management",
+    "DEECA": "the Department of Energy, Environment and Climate Action (DEECA)",
+    "Other Government Authority": "another government authority"
+  };
+
   // Why a road is shown as "unknown" (set by scripts/03_build.py).
   var UNKNOWN_TEXT = {
     no_code: {
@@ -166,6 +192,12 @@
         "usually in parks, reserves or private land, and are often managed by Parks Victoria, Melbourne Water " +
         "or a private owner rather than the council."
     },
+    freeway: {
+      title: "probably the Victorian Government (freeway)",
+      body: "This is a freeway, ramp or tollway section that isn't on the state's list of managed roads. " +
+        "It may be a new section, or a toll road run by a private operator. The Department of Transport " +
+        "and Planning can tell you who manages it."
+    },
     other_org: {
       title: "another organisation (not the council)",
       body: "Government map data lists an organisation other than the council as responsible for this road, " +
@@ -176,6 +208,39 @@
   function showRoad(props, intro) {
     var head = "<h2>Road details</h2>" + (intro || "") +
       "<p class='road-name'>" + esc(props.name) + "</p>";
+
+    if (props.manager === "park") {
+      var pm = props.park_key && contacts.land_managers ? contacts.land_managers[props.park_key] : null;
+      var mgr = PARK_MANAGER_NAMES[props.park_mgr] || props.park_mgr;   // e.g. "a committee of management"
+      var pmName = pm ? pm.name : mgr.charAt(0).toUpperCase() + mgr.slice(1);
+      var parkNote = props.check === "park_street"
+        ? "<p class='notice'>This looks like an ordinary street, so it may be managed by the council rather than " +
+          "the park. If in doubt, contact " + esc(councilName(props._area)) + " and they can redirect you.</p>"
+        : "";
+      setResult(head +
+        "<p class='manager park'>Managed by: " + esc(pmName) + "</p>" +
+        "<p>This road is inside <strong>" + esc(titleCase(props.park)) + "</strong>, which is managed by " +
+        esc(mgr) + ". " + (props.park_mgr === "Committee of Management"
+          ? "Committees of management are often run by the council or a community group."
+          : "Roads and tracks inside parks are usually looked after by the park manager, not the council.") +
+        "</p>" + parkNote +
+        "<h3>Who to contact</h3>" +
+        (pm ? contactHtml(pm) + reportHtml(pm)
+            : "<p>We don't have contact details for the manager. Start with " +
+              esc(councilName(props._area)) + ", who can tell you who manages it.</p>" +
+              contactHtml(contacts.councils[props._area]) + reportHtml(contacts.councils[props._area])));
+      wireReport(props, pm || contacts.councils[props._area], !pm || props.check === "park_street");
+      return;
+    }
+
+    if (props.manager === "unknown" && props.why === "freeway") {
+      setResult(head +
+        "<p class='manager unknown'>Managed by: " + esc(UNKNOWN_TEXT.freeway.title) + "</p>" +
+        "<p>" + esc(UNKNOWN_TEXT.freeway.body) + "</p>" +
+        "<h3>Who to contact</h3>" + contactHtml(contacts.state) + reportHtml(contacts.state));
+      wireReport(props, contacts.state, true);
+      return;
+    }
 
     if (props.manager === "unknown") {
       setResult(head +
@@ -438,10 +503,10 @@
         help = "Your phone will ask which app to use. Choose your email app, then put " +
           esc(who.email) + " in the To line (use Copy email address first).";
       } else if (!who.email) {
-        help = "There's no email address for " + (isState ? "the " : "") + esc(who.name) + ". Copy the details, then paste them into their " +
-          "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>online form</a>" +
+        help = "There's no email address for " + (isState ? "the " : "") + esc(who.name) + ". Copy the details, then use their " +
+          "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>" + (isState ? "online form" : "contact page") + "</a>" +
           (hasPhoto ? " and add your photo there if the form allows it" : "") +
-          ". For urgent hazards, phone " + esc(who.phone) + " (24 hours).";
+          ". For urgent hazards, phone " + esc(who.phone) + (isState ? " (24 hours)" : "") + ".";
       } else if (hasPhoto) {
         help = "Your browser can't attach the photo for you. When your email opens, attach the photo before sending.";
       } else {
