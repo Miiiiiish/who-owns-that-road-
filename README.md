@@ -89,6 +89,12 @@ Then commit the changed files in `docs/data/` and `data/review/`.
    roads managed by a neighbouring council are flagged on the site and listed in
    `data/review/`.
 
+## Changing the website code
+
+After editing `docs/js/app.js` or `docs/css/style.css`, change the `?v=...` on their links in
+`docs/index.html` (e.g. to today's date). Browsers keep files for up to 10 minutes, and without
+this a phone can load the new page with the old code.
+
 ## Publishing on GitHub Pages
 
 1. Merge this work into `main`.
