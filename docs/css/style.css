@@ -109,6 +109,7 @@ a { color: #0b5cad; }
 .chip[aria-pressed="true"] { background: var(--state); border-color: var(--state); color: #fff; }
 .chip[aria-pressed="true"]::before { content: "\2713  "; }  /* tick, so it's not colour alone */
 .photo-row { margin: .75rem 0 .25rem; }
+.photo-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 #photo-preview img {
   display: block; max-width: 100%; max-height: 220px; margin-top: .5rem;
   border-radius: 6px; border: 1px solid #ccc;

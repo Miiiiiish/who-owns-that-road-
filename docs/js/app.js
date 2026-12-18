@@ -224,6 +224,9 @@
   // the photo or the ticked problems.
   var report = { picked: [], photo: null, photoUrl: null };
 
+  // Phones and tablets (a finger rather than a mouse) get separate camera and library buttons.
+  var IS_TOUCH = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
   var canShareFiles = (function () {
     try {
       var f = new File(["x"], "x.jpg", { type: "image/jpeg" });
@@ -244,8 +247,15 @@
       "<label for='problem' class='field-label'>Anything else? (optional)</label>" +
       "<textarea id='problem' rows='2' placeholder='e.g. about 30 cm wide, in the left lane near the bus stop'></textarea>" +
       "<div class='photo-row'>" +
-        "<input type='file' id='photo-input' accept='image/*' class='visually-hidden' tabindex='-1'>" +
-        "<button type='button' id='photo-btn' class='button secondary'>Add a photo</button>" +
+        // Two hidden file inputs. "capture" opens the camera straight away; without it
+        // newer Android phones only offer the photo library, so phones get both.
+        "<input type='file' id='photo-camera' accept='image/*' capture='environment' class='visually-hidden' tabindex='-1'>" +
+        "<input type='file' id='photo-library' accept='image/*' class='visually-hidden' tabindex='-1'>" +
+        "<div class='photo-buttons'>" +
+          (IS_TOUCH ? "<button type='button' id='photo-take' class='button secondary'>Take a photo</button>" : "") +
+          "<button type='button' id='photo-pick' class='button secondary'>" +
+            (IS_TOUCH ? "Choose from library" : "Add a photo") + "</button>" +
+        "</div>" +
         "<div id='photo-preview'></div>" +
       "</div>" +
       "<div class='report-actions'>" +
@@ -314,8 +324,9 @@
     el("problem").addEventListener("input", refresh);
 
     // Photo
-    el("photo-btn").addEventListener("click", function () { el("photo-input").click(); });
-    el("photo-input").addEventListener("change", function () {
+    if (el("photo-take")) el("photo-take").addEventListener("click", function () { el("photo-camera").click(); });
+    el("photo-pick").addEventListener("click", function () { el("photo-library").click(); });
+    function onPhoto() {
       var file = this.files && this.files[0];
       this.value = "";  // so choosing the same photo again still fires
       if (!file) return;
@@ -327,7 +338,9 @@
         status.textContent = "";
         refresh();
       });
-    });
+    }
+    el("photo-camera").addEventListener("change", onPhoto);
+    el("photo-library").addEventListener("change", onPhoto);
 
     // Send / copy
     el("share-report").addEventListener("click", function () {
@@ -374,7 +387,8 @@
       el("urgent-note").innerHTML = note;
 
       // Photo preview
-      el("photo-btn").textContent = hasPhoto ? "Change photo" : "Add a photo";
+      if (el("photo-take")) el("photo-take").textContent = hasPhoto ? "Take a new photo" : "Take a photo";
+      el("photo-pick").textContent = IS_TOUCH ? "Choose from library" : (hasPhoto ? "Change photo" : "Add a photo");
       el("photo-preview").innerHTML = hasPhoto
         ? "<img src='" + report.photoUrl + "' alt='Your photo of the problem'>" +
           "<button type='button' id='photo-remove' class='link-button'>Remove photo</button>"
