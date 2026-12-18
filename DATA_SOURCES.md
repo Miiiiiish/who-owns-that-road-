@@ -44,7 +44,16 @@ Checked 17 December 2026 by downloading each dataset and reading its catalogue r
 - Licence: Creative Commons Attribution 4.0 International (verified from DataVic API). Record last modified 8 Dec 2026.
 - Accessed via: same WFS, layer `open-data-platform:parkres` (verified)
 - Fields used (verified): `name` (e.g. "Warrandyte State Park"), `manager`. Values seen in our area: Parks Victoria, Parks Victoria as COM, Parks Victoria MSA Schedule 4 Third Party Land, Committee of Management, DEECA, Melbourne Water Corporation, Other Government Authority.
-- Not used yet: Public Land Management (PLM25, layer `open-data-platform:plm25`) has wider public land (creek frontages, water production land) with a `mng_spec` manager field. A possible next step.
+
+## 4a. Public Land Management (PLM25): state forests
+
+- Catalogue: https://discover.data.vic.gov.au/dataset/public-land-management-plm25
+- Licence: Creative Commons Attribution 4.0 International (verified from DataVic API on 18 Dec 2026).
+- Accessed via: same WFS, layer `open-data-platform:plm25` (verified)
+- Why: PARKRES leaves out state forests, which cover about 1,950 km2 of Yarra Ranges and Murrindindi.
+- Used: only polygons with `mmtgen` = "STATE FOREST" and `mng_spec` = "DEECA" (1,121 polygons, 35 forests in the download area). Name from `label` (e.g. "Marysville State Forest"). Five state forest polygons managed by others (3 Parks Victoria, 1 Dept of Education, 1 statutory authority) are left out.
+- Where PARKRES and a state forest overlap (about 1.4 km2), the PARKRES park is used.
+- Not used yet: other PLM25 land (creek frontages, water production land, plantations).
 - Vicmap road fields also now used: `road_status` ("P" left off the map; **GUESS** that P = proposed) and `class_code` 0 treated as freeway (**GUESS**, consistent with every freeway segment checked).
 
 ## 5. Background map and address search (third party)
@@ -73,5 +82,8 @@ Confirmed by hand on 18 Dec 2026 (`verified: true` in contacts.json):
 - No after-hours numbers found for Banyule or Manningham (not yet confirmed).
 - Parks Victoria: 13 1963, info@parks.vic.gov.au. Check at https://www.parks.vic.gov.au/contact-us
 - Melbourne Water: 131 722 (urgent issues). No general email used. Check at https://www.melbournewater.com.au/about/contact-us
-- DEECA: no contact listed (number couldn't be confirmed).
+- Yarra Ranges Council: 1300 368 333 (also the after-hours emergency line), mail@yarraranges.vic.gov.au. The council's contact page reportedly gives 9294 6905 as a backup if the main line has problems (not used). Check at https://www.yarraranges.vic.gov.au/Contact
+- Murrindindi Shire Council: 03 5772 0333 (same number for the after-hours service), customer@murrindindi.vic.gov.au. Check at https://www.murrindindi.vic.gov.au/Connect/Contact-Us/Contact-Details
+- DEECA, for state forest roads: 136 186. Forest Fire Management Victoria's "Before you travel" page says hazards can be reported on this number. It's DEECA's general customer line, not a dedicated road-defect line. Check at https://www.ffm.vic.gov.au/visiting-state-forests/forest-and-road-closures
+- DEECA for other land (PARKRES manager "DEECA"): no contact shown.
 - Department of Transport and Planning: 13 11 70 (24 hours) and online form. Check at https://transport.vic.gov.au/contact-us/road-issues-and-enquiries

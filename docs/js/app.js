@@ -3,7 +3,8 @@
 
   What happens:
   1. Load data/areas.json (which councils are built) and data/contacts.json.
-  2. For each council, draw its boundary and its roads, coloured by manager.
+  2. Draw each council's boundary. A council's roads, coloured by manager,
+     load when the map is zoomed in on it (or a search lands in it).
   3. Tapping a road, searching an address, or "Use my location" fills in the
      "Road details" panel, including a problem report with quick-pick
      problems and an optional photo.
@@ -22,7 +23,7 @@
   // Rough box around Victoria (west, north, east, south) so searches stay in Victoria.
   var VIC_VIEWBOX = "140.9,-33.9,150.1,-39.3";
 
-  var areas = [];      // [{ council, slug, boundary (GeoJSON), roadsLayer, roadFeatures }]
+  var areas = [];      // [{ slug, boundary (GeoJSON), bounds, roadsLayer (null until loaded) }]
   var contacts = null;
   var selectedLayer = null;
   var searchMarker = null;
@@ -60,6 +61,12 @@
     });
   }
 
+  // Council outlines load straight away (they're small). Each council's roads
+  // load only once the map is zoomed in on that council (or a search or
+  // location lands in it), so the page stays quick on phones even though the
+  // rural councils have tens of thousands of tracks.
+  var ROADS_MIN_ZOOM = 11;
+
   Promise.all([getJSON("data/areas.json"), getJSON("data/contacts.json")])
     .then(function (res) {
       var meta = res[0];
@@ -75,8 +82,11 @@
       document.getElementById("coverage-list").textContent =
         areas.map(function (a) { return councilName(a.slug); }).join(", ");
       var b = L.latLngBounds([]);
-      areas.forEach(function (a) { b.extend(a.boundaryLayer.getBounds()); });
-      if (b.isValid()) map.fitBounds(b);
+      areas.forEach(function (a) { b.extend(a.bounds); });
+      // No animation, so the zoom check below sees the final zoom level.
+      if (b.isValid()) map.fitBounds(b, { animate: false });
+      map.on("moveend", loadVisibleRoads);
+      loadVisibleRoads();
     })
     .catch(function (err) {
       console.error(err);
@@ -84,7 +94,7 @@
                 "Please try again later.</p>");
     });
 
-  // Faint green park and reserve areas (not tappable: tapping selects roads).
+  // Faint green park, reserve and state forest areas (not tappable: tapping selects roads).
   function addParks(gj) {
     L.geoJSON(gj, {
       style: { color: "#2e7d32", weight: 1, opacity: 0.4, fillColor: "#4caf50", fillOpacity: 0.12 },
@@ -93,14 +103,24 @@
   }
 
   function loadArea(area, i) {
-    return Promise.all([getJSON(area.boundary_file), getJSON(area.roads_file)])
-      .then(function (res) {
-        var boundary = res[0], roads = res[1];
-        var boundaryLayer = L.geoJSON(boundary, {
-          style: { color: "#6a3d9a", weight: 3, opacity: 0.5, fill: false },
-          interactive: false
-        }).addTo(map);
-        var roadsLayer = L.geoJSON(roads, {
+    return getJSON(area.boundary_file).then(function (boundary) {
+      var boundaryLayer = L.geoJSON(boundary, {
+        style: { color: "#6a3d9a", weight: 3, opacity: 0.5, fill: false },
+        interactive: false
+      }).addTo(map);
+      areas.push({
+        slug: area.slug, order: i, boundary: boundary, boundaryLayer: boundaryLayer,
+        bounds: boundaryLayer.getBounds(), roadsFile: area.roads_file,
+        roadsLayer: null, roadsPromise: null
+      });
+    });
+  }
+
+  // Load one council's roads (once). Returns a promise for the area.
+  function ensureRoads(area) {
+    if (!area.roadsPromise) {
+      area.roadsPromise = getJSON(area.roadsFile).then(function (roads) {
+        area.roadsLayer = L.geoJSON(roads, {
           renderer: renderer,
           style: styleFor,
           onEachFeature: function (feature, layer) {
@@ -111,11 +131,41 @@
             });
           }
         }).addTo(map);
-        areas.push({
-          slug: area.slug, order: i, boundary: boundary, boundaryLayer: boundaryLayer,
-          roadsLayer: roadsLayer
-        });
+        return area;
+      }, function (err) {
+        area.roadsPromise = null;   // let a later attempt try again
+        throw err;
       });
+      updateZoomHint();
+      area.roadsPromise.then(updateZoomHint, updateZoomHint);
+    }
+    return area.roadsPromise;
+  }
+
+  function loadVisibleRoads() {
+    updateZoomHint();
+    if (map.getZoom() < ROADS_MIN_ZOOM) return;
+    var view = map.getBounds();
+    areas.forEach(function (a) {
+      if (view.intersects(a.bounds)) ensureRoads(a).catch(function (err) { console.error(err); });
+    });
+  }
+
+  // Small note on the map: "Zoom in to see roads" / "Loading roads…".
+  var zoomHint = L.control({ position: "bottomleft" });
+  zoomHint.onAdd = function () {
+    var div = L.DomUtil.create("div", "zoom-hint");
+    div.setAttribute("aria-live", "polite");
+    return div;
+  };
+  zoomHint.addTo(map);
+  function updateZoomHint() {
+    var div = zoomHint.getContainer();
+    var loading = areas.some(function (a) { return a.roadsPromise && !a.roadsLayer; });
+    var text = loading ? "Loading roads…"
+      : map.getZoom() < ROADS_MIN_ZOOM ? "Zoom in to see roads, or search an address" : "";
+    div.textContent = text;
+    div.hidden = !text;
   }
 
   function showDataDate(meta) {
@@ -187,6 +237,8 @@
     "Melbourne Water Corporation": "Melbourne Water",
     "Committee of Management": "a committee of management",
     "DEECA": "the Department of Energy, Environment and Climate Action (DEECA)",
+    "DEECA state forest": "the Department of Energy, Environment and Climate Action (DEECA)",
+    "Water Authority (Not MWC)": "a water authority",
     "Other Government Authority": "another government authority"
   };
 
@@ -201,8 +253,8 @@
     track: {
       title: "probably not the council (track or minor road)",
       body: "Government map data lists this as a track or minor unsealed or unnamed road. Roads like this are " +
-        "usually in parks, reserves or private land, and are often managed by Parks Victoria, Melbourne Water " +
-        "or a private owner rather than the council."
+        "usually in parks, reserves, state forests or private land, and are often managed by Parks Victoria, " +
+        "DEECA, Melbourne Water or a private owner rather than the council."
     },
     lane: {
       title: "probably the council (lane or minor road)",
@@ -239,6 +291,9 @@
         "<p>This road is inside <strong>" + esc(titleCase(props.park)) + "</strong>, which is managed by " +
         esc(mgr) + ". " + (props.park_mgr === "Committee of Management"
           ? "Committees of management are often run by the council or a community group."
+          : props.park_mgr === "DEECA state forest"
+          ? "Roads and tracks in state forests are usually looked after by DEECA, not the council. " +
+            "Some are closed in winter: check closures before you travel."
           : "Roads and tracks inside parks are usually looked after by the park manager, not the council.") +
         "</p>" + parkNote +
         "<h3>Who to contact</h3>" +
@@ -613,6 +668,7 @@
 
   function nearestRoad(latlng, area) {
     var best = null, bestD = Infinity;
+    if (!area.roadsLayer) return null;
     area.roadsLayer.eachLayer(function (layer) {
       if (!layer.getLatLngs) return;  // skip anything that isn't a line
       var lines = layer.getLatLngs();
@@ -682,10 +738,22 @@
     map.setView(latlng, 17);
 
     var area = areas.find(function (a) { return inGeoJSON([latlng.lng, latlng.lat], a.boundary); });
+    // Right on a council boundary (e.g. a boundary road) the point can fall just
+    // outside every outline, so also load the roads of any council close by.
+    var nearby = areas.filter(function (a) { return a === area || a.bounds.pad(0.05).contains(latlng); });
+    setResult("<h2>Road details</h2>" + opts.intro + "<p>Finding the nearest road…</p>");
+    Promise.all(nearby.map(ensureRoads)).then(function () {
+      pickRoad(latlng, area, opts);
+    }, function (err) {
+      console.error(err);
+      setResult("<h2>Road details</h2><p class='notice'>Sorry, the road data didn't load. Please try again.</p>");
+    });
+  }
+
+  function pickRoad(latlng, area, opts) {
     var hit = area ? nearestRoad(latlng, area) : null;
     if (!area) {
-      // Right on a council boundary (e.g. a boundary road) the point can fall just
-      // outside every outline. Use any covered road within 50 m.
+      // Use any covered road within 50 m (boundary roads).
       areas.forEach(function (a) {
         var h = nearestRoad(latlng, a);
         if (h && h.metres <= 50 && (!hit || h.metres < hit.metres)) { hit = h; area = a; }

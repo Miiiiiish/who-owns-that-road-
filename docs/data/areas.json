@@ -1,6 +1,6 @@
 {
   "built_on": "2026-12-18",
-  "data_downloaded_at": "2026-12-18T02:56:08+00:00",
+  "data_downloaded_at": "2026-12-18T05:43:17+00:00",
   "method": {
     "buffer_m": 5,
     "state_share_threshold": 0.7,
@@ -38,6 +38,14 @@
       "licence": "Creative Commons Attribution 4.0 International",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "metadata_modified": "2026-12-08T08:09:41.605260",
+      "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
+    },
+    "plm25": {
+      "title": "Public Land Management (PLM25)",
+      "organisation": "Department of Energy, Environment and Climate Action",
+      "licence": "Creative Commons Attribution 4.0 International",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "metadata_modified": "2026-11-30T04:28:28.729775",
       "download_url": "https://opendata.maps.vic.gov.au/geoserver/wfs"
     }
   },
@@ -102,16 +110,16 @@
       "roads_file": "data/roads_whittlesea.geojson",
       "boundary_file": "data/boundary_whittlesea.geojson",
       "segments": {
-        "council": 15620,
-        "unknown": 2290,
+        "council": 15618,
+        "unknown": 2227,
         "state": 1383,
-        "park": 193
+        "park": 258
       },
       "km": {
-        "council": 1548.6,
-        "park": 92.2,
+        "council": 1547.7,
+        "park": 120.8,
         "state": 232.8,
-        "unknown": 483.5
+        "unknown": 455.8
       }
     },
     {
@@ -200,6 +208,42 @@
         "park": 3.2,
         "state": 60.3,
         "unknown": 7.0
+      }
+    },
+    {
+      "council": "YARRA RANGES",
+      "slug": "yarra_ranges",
+      "roads_file": "data/roads_yarra_ranges.geojson",
+      "boundary_file": "data/boundary_yarra_ranges.geojson",
+      "segments": {
+        "council": 9405,
+        "unknown": 4474,
+        "park": 2916,
+        "state": 2251
+      },
+      "km": {
+        "council": 1759.4,
+        "park": 1838.7,
+        "state": 549.6,
+        "unknown": 1221.3
+      }
+    },
+    {
+      "council": "MURRINDINDI",
+      "slug": "murrindindi",
+      "roads_file": "data/roads_murrindindi.geojson",
+      "boundary_file": "data/boundary_murrindindi.geojson",
+      "segments": {
+        "unknown": 7090,
+        "council": 3339,
+        "park": 2592,
+        "state": 1061
+      },
+      "km": {
+        "council": 1061.1,
+        "park": 2290.0,
+        "state": 341.7,
+        "unknown": 2880.5
       }
     }
   ]

@@ -13,8 +13,9 @@ Method (proportional-length overlap):
      mark roads on no public list as "unknown" instead of guessing "council".
      Where a council's roads aren't coded, tracks and unsealed/unnamed minor
      roads are marked "unknown" using Vicmap's road class.
-  6. Roads mostly inside a park or reserve (PARKRES) that aren't state or
-     Vicmap-coded council roads -> "park", with the park and its land manager.
+  6. Roads mostly inside a park or reserve (PARKRES) or a state forest (PLM25)
+     that aren't state or Vicmap-coded council roads -> "park", with the park
+     or forest and its land manager.
 
 Outputs (in docs/data/, loaded by the website):
   roads_<council>.geojson     road lines with name + manager
@@ -285,6 +286,15 @@ def main():
     lga_codes = dict(zip(lga["lga_code"].astype(str), lga["lga_name"].str.upper().str.strip()))
     parks = gpd.read_file(C.RAW_DIR / "parkres.geojson").to_crs(C.METRIC_CRS)
     parks["geometry"] = parks.geometry.buffer(0)  # repair any invalid polygons
+    # State forests (PLM25) aren't in PARKRES. Add the DEECA-managed ones as extra
+    # "parks". PARKRES comes first, so where the two overlap (about 1 km2) the
+    # PARKRES park wins.
+    plm = gpd.read_file(C.RAW_DIR / "plm25.geojson").to_crs(C.METRIC_CRS)
+    sf = plm[(plm[C.PLM_FOREST_FIELD] == C.PLM_FOREST_VALUE) & (plm["mng_spec"] == "DEECA")]
+    sf = gpd.GeoDataFrame({"name": sf["label"].str.strip(), "manager": C.STATE_FOREST_MANAGER},
+                          geometry=sf.geometry.buffer(0), crs=C.METRIC_CRS)
+    print(f"State forest polygons (PLM25, DEECA): {len(sf)} in {sf['name'].nunique()} forests")
+    parks = pd.concat([parks[["name", "manager", "geometry"]], sf], ignore_index=True)
     areas = [build_council(c, lga, lga_codes, roads, dtp, parks) for c in C.COUNCILS]
 
     # Park outlines for the map: every park touching a covered council.

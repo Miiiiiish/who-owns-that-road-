@@ -18,11 +18,16 @@ REVIEW_DIR = REPO_ROOT / "data" / "review"      # lists for a person to check (c
 # Councils to build. Name must match the council name in the LGA dataset
 # (case-insensitive). Add more councils here later.
 COUNCILS = ["NILLUMBIK", "BANYULE", "MANNINGHAM",
-            "WHITTLESEA", "DAREBIN", "BOROONDARA", "WHITEHORSE", "MAROONDAH", "YARRA"]
+            "WHITTLESEA", "DAREBIN", "BOROONDARA", "WHITEHORSE", "MAROONDAH", "YARRA",
+            "YARRA RANGES", "MURRINDINDI"]
 
-# Rough box around outer northeast Melbourne (lon/lat), used only to keep
-# downloads small. Covers the councils above with a margin. Widen it when adding councils.
-DOWNLOAD_BBOX = (144.90, -37.92, 145.55, -37.36)  # min lon, min lat, max lon, max lat
+# Rough boxes (lon/lat) used only to keep downloads small. Together they cover
+# the councils above with a margin. Add a box when adding councils further out.
+# Features in more than one box are downloaded once.
+DOWNLOAD_BBOXES = [
+    (144.90, -37.92, 145.55, -37.36),   # inner and outer northeast Melbourne
+    (145.10, -38.00, 146.25, -36.90),   # Yarra Ranges and Murrindindi
+]  # each is: min lon, min lat, max lon, max lat
 
 # ---------------------------------------------------------------- Vicmap (WFS)
 # Victorian Government open data GeoServer, as listed on DataVic resource pages.
@@ -35,6 +40,15 @@ VICMAP_LGA_LAYER = "open-data-platform:lga_polygon"
 # CHECKED: Parks and Conservation Reserves (PARKRES, published by DEECA).
 # Fields used: name, manager (e.g. "Parks Victoria", "Melbourne Water Corporation").
 VICMAP_PARK_LAYER = "open-data-platform:parkres"
+# CHECKED: Public Land Management (PLM25, DEECA). PARKRES leaves out state
+# forests, which cover much of Yarra Ranges and Murrindindi; PLM25 has them.
+# Fields used: label (e.g. "Marysville State Forest"), mmtgen ("STATE FOREST"),
+# mng_spec ("DEECA"). Only state forest polygons are used.
+VICMAP_PLM_LAYER = "open-data-platform:plm25"
+PLM_FOREST_FIELD = "mmtgen"
+PLM_FOREST_VALUE = "STATE FOREST"
+# Manager label given to state forest land (our own label, not a PLM25 value).
+STATE_FOREST_MANAGER = "DEECA state forest"
 
 # CHECKED: field holding the road name (e.g. "Main Hurstbridge Road").
 # The first one that exists in the data is used.
@@ -113,6 +127,7 @@ PARK_MANAGER_KEYS = {
     "Parks Victoria as COM": "parks_victoria",
     "Parks Victoria MSA Schedule 4 Third Party Land": "parks_victoria",
     "Melbourne Water Corporation": "melbourne_water",
+    "DEECA state forest": "deeca_forest",
 }
 
 # Map file size controls: simplify lines (metres) and round coordinates.

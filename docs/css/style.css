@@ -127,3 +127,8 @@ a { color: #0b5cad; }
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 .button[hidden] { display: none; }
+
+/* "Zoom in to see roads" note on the map */
+.zoom-hint { background: rgba(255,255,255,.92); padding: .3rem .6rem; border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.3); font-size: .9rem; }
+.zoom-hint[hidden] { display: none; }

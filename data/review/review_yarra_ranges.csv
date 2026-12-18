@@ -1,0 +1,487 @@
+name,manager,check,other_council,segments,metres,mean_share,vicmap_ufi
+Road 1,unknown,,,20,12087.0,0.01,61237869 61237870 61237923 61237938 61237939 61237941 61237942 61237943 61237944 61237945 61237946 66268520 66268561 66592909 69934784 69934786 35341818 61240122 61240408 61240409
+Lowes Road,unknown,,,20,6901.0,0.0,61234456 61234460 61234461 61234463 61234464 61234465 61234467 61234468 61234470 61234556 61234561 61235260 61235272 61235276 61258886 68764907 68764909 68764910 68764911 71949052
+Road 2,unknown,,,12,5849.0,0.0,19070062 19070067 19070068 19070069 19070070 19070071 19070072 35352204 35352205 35352206 35352207 61237123
+Thonemans Road,unknown,,,15,5560.0,0.0,61234535 61234563 61235352 61235363 61235364 61236226 61236227 61236228 61237549 61259583 61260951 61260952 61260987 66268533 66592957
+Road 48,unknown,,,13,5410.0,0.0,61234833 61234835 61234836 61240317 61260078 61260079 61261939 68765689 69934710 69934711 69934713 69934719 68765690
+Hazeldene Road,unknown,,,11,5019.0,0.0,61236045 61257398 61259889 61261778 61261780 68766847 68766849 68766850 68766851 70903267 70903268
+Pauls Lane,unknown,,,8,4263.0,0.0,48180771 61237151 66592695 66593575 68764850 68764851 68765046 68765047
+Board Track,unknown,,,6,3484.0,0.0,47121732 47121733 47122021 47122076 62799215 62799216
+Muddy Creek Road,unknown,,,4,3454.0,0.0,61234662 66592962 68766098 68766117
+Beenak Road,unknown,,,3,3427.0,0.0,61261009 66592565 66592786
+Hansen Creek Road,unknown,,,2,3393.0,0.0,61235358 66592849
+Hunts Lane,unknown,,,12,3328.0,0.0,61240118 61249481 61249482 61257469 61260527 61260762 61260763 66592622 66592769 66593219 68764782 68764785
+Skyline Road,council,,nillumbik,10,3252.0,0.0,73381000 73381302 73381381 73381801 76843674 76843675 76843676 76843678 76843687 76843690
+Olinda Creek Track,unknown,,,12,3226.0,0.0,69148157 70481014 70481015 70481016 70481047 70481051 70481054 70481056 70481058 70481072 70481073 70740289
+Prices Road,unknown,,,7,3040.0,0.0,61240343 61240411 61261785 66592841 66592842 68766844 68766845
+Pipeline Track,unknown,,,16,3018.0,0.0,62832483 62832484 62832485 62832497 69934604 70481008 70481009 70481010 70481012 70481013 70481045 70481057 70481068 70481069 70740290 70740291
+Aqueduct Track,unknown,,,3,2855.0,0.0,68765723 68765724 68767384
+Whitelaw Track,unknown,,,3,2788.0,0.0,76254873 76254876 76255380
+Henley Road,unknown,,,4,2568.0,0.0,61260438 61260544 61260545 61260610
+Blackleather Creek Road,unknown,,,7,2411.0,0.0,61235334 61240172 61240174 61240492 61240493 68766743 77141044
+Boundary Road,unknown,,,5,2291.0,0.01,61234493 61237967 61238717 61240176 61240177
+Owens Road,unknown,,,11,2148.0,0.0,61237209 68766688 68766689 68766690 61234568 61237208 61240442 61251869 61251870 61260113 61260114
+Soldiers Road,unknown,,,4,2143.0,0.0,61242361 61242362 66592591 69934834
+Walters Lane,unknown,,,3,2131.0,0.0,61258234 61258235 61258236
+Willow Bend Drive,unknown,,,5,2130.0,0.0,61235398 61260529 61260760 66592575 66592792
+Mcmahons Road,unknown,,,10,2111.0,0.0,61234503 61234560 61260073 61260075 66593012 66593159 66593247 66593248 61234510 66593251
+Greenwoods Lane,unknown,,,9,2028.0,0.0,61257495 61260523 61260524 61260769 61260770 61260797 61262116 66592838 68764725
+Old Warburton Road,park,park_street,,5,2023.0,0.0,58114374 58114376 58114385 71928239 71928240
+Sales Road,unknown,,,7,2022.0,0.0,61234533 61234681 61235410 61235418 61257399 70903269 70903279
+Hargreaves Road,unknown,,,4,1986.0,0.0,66268853 66593838 66593839 68764739
+Worlley Road,unknown,,,5,1955.0,0.0,61236128 61236130 61236131 61236132 66593165
+Old Beenak Road,unknown,,,2,1903.0,0.0,61238153 66592950
+Cunninghams Road,unknown,,,3,1892.0,0.0,61235306 61235307 61239727
+Holden Road,unknown,,,1,1881.0,0.0,61260980
+Road 6,unknown,,,3,1860.0,0.0,19070075 19070077 45622132
+Reefton Drive,unknown,,,7,1829.0,0.0,61235305 61258942 61258943 61260959 61260960 61260961 61260963
+Mt Bride Road,unknown,,,3,1786.0,0.0,61245425 61260129 69935015
+Jameson Road,unknown,,,4,1774.0,0.0,66592848 68766953 68766996 68766997
+Mcmahons Creek Road,unknown,,,2,1758.0,0.0,61260970 66268469
+Fisherman Drive,unknown,,,3,1694.0,0.0,61260971 61260973 61260974
+Pauls Creek Road,unknown,,,3,1676.0,0.0,19069047 76255239 76255408
+Road 9,unknown,,,2,1661.0,0.0,61237922 66268556
+Coles Road,unknown,,,3,1644.0,0.0,61259577 61259578 66592580
+Cahillton Road,unknown,,,6,1635.0,0.0,61234710 61234712 61260071 66593250 68766164 68766165
+Ward Road,unknown,,,6,1634.0,0.0,61234540 66592589 66592898 66593199 68767043 68767044
+Old Mill Road,unknown,,,4,1632.0,0.0,61257445 61259362 61261010 61261011
+Yarra Valley Road,unknown,,,2,1559.0,0.0,61237634 66592579
+Tarrawarra Road,unknown,,,2,1557.0,0.0,66592851 66592964
+Ricketsons Lane,unknown,,,2,1511.0,0.0,69934677 69935007
+Road 15,unknown,,,7,1503.0,0.0,61236076 61259489 61259505 61259506 61259507 66592858 68765180
+Willis Road,unknown,,,6,1500.0,0.01,61234914 61262094 61236813 61240171 61240402 66592804
+Hyde Park Road,unknown,,,3,1500.0,0.0,66592991 69934905 69934906
+St Benedicts Drive,unknown,,,1,1489.0,0.0,70903286
+Yellowgum Road,unknown,,,3,1443.0,0.0,61235335 61235345 61239209
+Road 8,unknown,,,2,1382.0,0.0,19070060 19070061
+Hakea Road,unknown,,,2,1376.0,0.0,68767054 68767055
+Titania Crescent,unknown,,,3,1354.0,0.01,45621728 61239021 66593018
+Peppermint Lane,unknown,,,2,1351.0,0.0,69934630 69934631
+Churchill Drive,park,park_street,,2,1337.0,0.0,69148073 69148189
+Ingram Road,unknown,,,4,1323.0,0.0,57950536 66592793 66593184 73613700
+Mcnamaras Road,unknown,,,1,1287.0,0.0,68766183
+Rosemont Road,unknown,,,5,1272.0,0.0,57984079 68766148 68766149 68766150 68766152
+Victoria Street,unknown,,,3,1262.0,0.0,61257423 61260098 61260099
+Hutchinson Track,unknown,,,2,1249.0,0.0,61237126 66592875
+Hunters Road,unknown,,,3,1248.0,0.0,61235409 61261012 61261013
+Simpsons Lane,unknown,,,5,1230.0,0.0,61235055 62798980 62798981 68765448 68765449
+Halls Road,unknown,,,4,1224.0,0.0,68766640 68766692 68766693 68766695
+Cemetery Fireline,unknown,,,5,1212.0,0.0,76253838 76253839 76253841 76254082 76255010
+Mannagum Road,unknown,,,2,1212.0,0.01,61238419 61260146
+Ferndale Road,unknown,,,3,1207.0,0.0,61238485 61239631 68767060
+Big Pats Road,unknown,,,1,1187.0,0.0,68766369
+Evans Road,unknown,,,3,1180.0,0.0,61239607 68767257 68767258
+Ellis Track,unknown,,,5,1165.0,0.0,68766787 68766788 68766789 76254950 76255750
+Gilderoy Road,unknown,,,1,1158.0,0.01,61900741
+Road 14,unknown,,,2,1153.0,0.0,66592414 61245241
+Ure Creek Road,unknown,,,4,1135.0,0.0,66592585 66592952 72953182 72953183
+Sylvia Road,unknown,,,1,1108.0,0.0,66592782
+The Mb Fireline,unknown,,,2,1107.0,0.0,45196897 68765828
+Summerhill Road,unknown,,,3,1100.0,0.0,68766704 68766706 68766746
+Station Road,unknown,,,3,1092.0,0.0,40010018 61237777 61238403
+Viviennes Way,unknown,,,3,1089.0,0.0,61249436 61249437 61249438
+Ure Road,unknown,,,2,1060.0,0.0,61250044 62676714
+Stephensons Lane,unknown,,,3,1047.0,0.05,61261026 61261802 61261830
+Lemongum Road,unknown,,,3,1038.0,0.0,61238318 61248609 61248610
+Grandview Road,unknown,,,6,1013.0,0.01,61236585 61236587 61236588 61239188 61258203 61260031
+Sec Track,unknown,,,2,977.0,0.0,35342225 58314386
+Imaris Lane,unknown,,,2,970.0,0.01,61238421 61260035
+Reservoir Road,unknown,,,4,963.0,0.0,61235326 61238999 61239022 61240285
+Glenara Road,unknown,,,5,962.0,0.02,61234810 61235346 61235347 61240233 66593210
+Gairns Road,unknown,,,3,914.0,0.0,68766355 69934971 69934972
+Mcleans Road,unknown,,,3,907.0,0.0,61259436 61261843 68766463
+Angus Road,unknown,,,2,906.0,0.0,61235330 61241329
+Warwick Road,unknown,,,2,906.0,0.0,66592850 68766926
+Full And Plenty Track,unknown,,,2,901.0,0.0,61260572 68764672
+Heathcote Grove,unknown,,,2,900.0,0.0,69123577 69123578
+Ducks Lane,unknown,,,1,893.0,0.0,61234671
+Fryer Hill Track,unknown,,,4,890.0,0.0,61262588 61262589 70903272 70903284
+Government Road,unknown,,,3,884.0,0.0,61234786 66268627 66593193
+Broadies Road,unknown,,,2,875.0,0.0,68765855 73631778
+Henderson Loop Road,park,park_street,,4,868.0,0.0,55331547 55331548 68765284 68765288
+Grover Road,unknown,,,4,861.0,0.0,61235353 61235355 61235356 61235359
+Hillcrest Drive,unknown,,,2,853.0,0.0,61260965 61260966
+Cedar Crescent,unknown,,,2,847.0,0.0,61260143 61260957
+Ferngully Road,unknown,,,2,836.0,0.0,61257309 61257358
+Bottings Lane,unknown,,,4,834.0,0.0,61240700 68764976 68764977 68764978
+Rymers Road,unknown,,,2,833.0,0.0,70903285 70903287
+Ewarts Road,unknown,,,3,821.0,0.0,61257263 61257264 61257526
+Falls Road,unknown,,,2,813.0,0.0,61261024 61261025
+Wilsons Road,unknown,,,2,807.0,0.0,70903280 70903282
+Yuonga Road,unknown,,,2,783.0,0.0,61234696 66592878
+Road 11,park,park_street,,4,773.0,0.0,43936608 43937088 56790342 68765173
+Howitt Road,unknown,,,3,759.0,0.0,61238303 61260989 61260993
+Maroondah Main Loop Road,park,park_street,,5,753.0,0.02,40104095 68765281 68765287 68765290 68765294
+Lewis Road,unknown,,,2,745.0,0.0,61262039 66593233
+Bray Road,unknown,,,3,740.0,0.0,61239023 61239024 66593221
+Batesleigh Road,unknown,,,1,733.0,0.0,62798927
+Hillcrest Road,unknown,,,2,727.0,0.0,61234487 61234555
+Flaxleaf Road,unknown,,,3,719.0,0.0,61259584 61259585 61259586
+Jardine Road,unknown,,,2,718.0,0.0,62688998 62688999
+East Boundary Track,unknown,,,3,714.0,0.0,70168314 70168320 70168331
+Johns Road,unknown,,,5,703.0,0.0,44150945 44150946 44150947 61239470 61260574
+St Johns Road,unknown,,,1,689.0,0.0,66592896
+Joshua Road,unknown,,,1,683.0,0.01,61238257
+Woodnook Drive,unknown,,,2,683.0,0.01,61238225 68767824
+Goudiesdale Road,unknown,,,1,673.0,0.0,61260566
+Apm Access Track,unknown,,,6,672.0,0.0,66114089 66114090 66114260 69934740 69934741 69934746
+Nello Drive,unknown,,,1,663.0,0.01,61260975
+Taylor Road,unknown,,,1,655.0,0.0,61248607
+Beatties Track,unknown,,,1,648.0,0.0,69934725
+Tramway Track,unknown,,,1,646.0,0.0,70480970
+Buffer Break Track,unknown,,,4,645.0,0.0,61243928 61243929 76254199 76254200
+Chapman Road,unknown,,,2,628.0,0.0,61234486 72953191
+Eveline Road,unknown,,,2,626.0,0.0,61260558 61262092
+Breakneck,unknown,,,3,616.0,0.0,58201400 68765443 68765444
+Long Gully Road,park,park_street,,1,612.0,0.0,56790287
+Guy Street,unknown,,,7,612.0,0.0,43745453 43745454 61234537 61234538 61240229 61262069 68767061
+Monash Road,unknown,,,2,608.0,0.0,62676713 66593432
+Burns Road,unknown,,,1,602.0,0.0,61259438
+Grey Gum Track,unknown,,,3,601.0,0.0,53017171 66592681 70480918
+Sandy Drive,unknown,,,3,601.0,0.0,61260028 61260968 61260969
+Darling Road,unknown,,,2,581.0,0.0,68766259 68767832
+Birch Drive,unknown,,,2,581.0,0.0,68766453 68766454
+R O W Y,unknown,,,4,574.0,0.01,61234802 66593195 76319341 76319358
+Chalet Road,unknown,,,1,569.0,0.0,60852458
+Bundaleer Road,unknown,,,3,568.0,0.0,61241321 61261205 66593253
+Old Coach Road,unknown,,,1,564.0,0.0,61245419
+Correa Road,unknown,,,1,562.0,0.0,61250064
+Hacketts Road,unknown,,,1,561.0,0.0,66593850
+Kookaburra Lane,unknown,,,2,556.0,0.01,61238320 61262176
+Coldstream West Road,unknown,,,1,545.0,0.0,61260753
+Teeses Road,unknown,,,2,543.0,0.0,61240460 66592781
+Burdap Drive,unknown,,,1,541.0,0.0,61240323
+Observatory Road,park,park_street,,11,534.0,0.0,69148124 69148125 69148126 69148130 69148131 69148135 69148136 69148137 69148139 69148143 69148202
+Smoko Ridge Track,unknown,,,1,531.0,0.0,66592532
+Carters Lane,unknown,,,2,530.0,0.0,68766729 68766730
+Stanley Street,unknown,,,6,519.0,0.0,68766137 68766138 68766139 68766140 68766141 68766142
+Road 18,unknown,,,1,517.0,0.01,66268516
+Glen Road,unknown,,,1,516.0,0.0,61260126
+Charteris Road,unknown,,,2,510.0,0.0,61235279 61262030
+Surrey Road,unknown,,,4,510.0,0.0,48837662 57581030 61259755 61259756
+Heath Crescent,unknown,,,2,509.0,0.0,61260060 61260063
+Victoria Road,unknown,,,3,502.0,0.0,56096183 56096184 56096185
+Edwardstown Road,unknown,,,2,496.0,0.0,61234789 61261220
+Depot Access Road,unknown,,,2,493.0,0.0,61258499 61258500
+Pettitt Road,unknown,,,2,490.0,0.02,61261800 61261801
+Ridge Track,unknown,,,1,483.0,0.0,61237336
+Lord Somers Road,park,park_street,,3,480.0,0.0,69147982 69147984 69148209
+Libera Road,unknown,,,3,479.0,0.0,61237547 73490475 73490477
+Jennings Road,unknown,,,2,477.0,0.0,66592979 66593176
+Road 12,unknown,,,1,476.0,0.0,45621732
+Black Hill Parade,unknown,,,2,467.0,0.0,61262090 61262091
+Altson Road,unknown,,,1,465.0,0.0,66592550
+Deering Avenue,unknown,,,8,465.0,0.0,61260995 61260996 61260997 61260999 61261002 61261003 61261004 61261005
+Farndons Road,park,park_street,,1,456.0,0.0,1395987
+Madigan Road,unknown,,,1,450.0,0.0,16729305
+Yarra Silvan Conduit Track,unknown,,,2,447.0,0.0,73453594 76255811
+Glen Avenue,unknown,,,2,444.0,0.0,61234797 61240289
+Lorimers Lane,unknown,,,1,441.0,0.0,61244788
+Baroona Road,unknown,,,2,437.0,0.01,61234993 61238427
+Wiseman Road,unknown,,,2,436.0,0.0,66592961 66592984
+Benwerren Drive,unknown,,,1,423.0,0.0,66593196
+Whistler Road,unknown,,,2,423.0,0.0,61241319 66592943
+Bouchiers Road,unknown,,,3,421.0,0.0,61260695 61260697 61260698
+Daveys Lane,unknown,,,1,419.0,0.01,61236241
+Bradshaw Drive,unknown,,,1,416.0,0.0,61249444
+Leith Road,unknown,,,1,415.0,0.01,61260142
+Tan Track,unknown,,,1,410.0,0.0,45622015
+Turners Lane,unknown,,,1,409.0,0.0,66592795
+Redgum Track,unknown,,,1,408.0,0.0,61243354
+Wylie Road,unknown,,,1,407.0,0.0,61262040
+Haggards Lane,unknown,,,2,407.0,0.0,62798865 62798866
+Hall Road,unknown,,,1,406.0,0.01,61260139
+Long Gully Road,unknown,,,1,405.0,0.0,68765054
+Justice Track,unknown,,,1,394.0,0.0,18678270
+Dealbata Road,unknown,,,2,380.0,0.0,61245509 62832450
+Track 12,unknown,,,1,379.0,0.0,70481065
+Ruby Road,unknown,,,2,378.0,0.0,61239020 61240508
+Norfolk Road,unknown,,,3,376.0,0.0,70168342 70168343 70168346
+St Leonards Road,unknown,,,1,370.0,0.0,62798935
+Crerar Road,unknown,,,1,367.0,0.0,61261161
+Parrot Road,unknown,,,3,365.0,0.0,61260074 61234500 61257262
+Aukland Drive,unknown,,,2,362.0,0.0,61242331 61261007
+Road 3,unknown,,,2,357.0,0.0,19082014 61240271
+Gepp Road,unknown,,,2,357.0,0.0,61237379 61258016
+Anderson Road,unknown,,,4,356.0,0.0,61244411 61244412 61244413 61244414
+Lawrence Lane,unknown,,,1,356.0,0.0,68764727
+Coolangatta Street,unknown,,,2,353.0,0.0,61234995 61262096
+Bedggood Way,unknown,,,1,351.0,0.0,66593794
+Lanes Track,unknown,,,2,351.0,0.0,68767110 69935031
+Progress Road,unknown,,,1,348.0,0.0,61239025
+Machendry Road,unknown,,,2,348.0,0.0,61237633 66592830
+Stringybark Lane,unknown,,,2,345.0,0.0,61250060 61250061
+Alison Avenue,unknown,,,3,344.0,0.0,61234531 61234562 61239585
+Coles Ridge Track,park,park_street,,5,342.0,0.0,58398988 58398990 58398992 58398997 58398998
+Lloyds Road,unknown,,,3,340.0,0.04,48837657 57581029 61900759
+Sherriff Close,unknown,,,2,334.0,0.0,68766186 68766187
+Big Bertha Track,unknown,,,2,325.0,0.0,61995963 76254747
+Springhill Road,unknown,,,1,314.0,0.0,61237515
+Mcconachys Road,unknown,,,1,313.0,0.01,61900733
+Leonard Road,unknown,,,2,311.0,0.0,61260122 66593003
+Gray Road,unknown,,,1,307.0,0.0,61239313
+Howard Road,unknown,,,1,307.0,0.02,60849823
+Elms Road,unknown,,,1,306.0,0.0,61262024
+Bethune Road W,unknown,,,1,305.0,0.0,61262171
+Connors Lane,unknown,,,1,304.0,0.0,68766533
+Ibis Lane,unknown,,,1,304.0,0.0,61236089
+Charles Parade,unknown,,,1,302.0,0.0,61262015
+Yarra Street,unknown,,,2,301.0,0.0,69934571 69934572
+Cooinda Road,unknown,,,1,301.0,0.0,61234522
+Upper Blackwood Avenue,unknown,,,3,300.0,0.0,61238272 61262157 66593174
+Pollard Parade,unknown,,,2,299.0,0.0,61234680 66593234
+Elliot Road,unknown,,,1,298.0,0.0,61237829
+Moora Road,unknown,,,2,296.0,0.0,72953189 72953190
+Reserve Road,unknown,,,1,294.0,0.0,72968762
+Lily Avenue,unknown,,,1,293.0,0.0,66592801
+Amelia Avenue,unknown,,,1,293.0,0.0,66593235
+Rogers Road,unknown,,,3,292.0,0.0,61258729 68764904 68764905
+Karinga Road,unknown,,,2,291.0,0.0,62798914 66593417
+Louis Avenue,unknown,,,2,290.0,0.0,61237845 61237846
+Marys Road,unknown,,,1,288.0,0.0,61250058
+Old Tarrango Road,unknown,,,1,286.0,0.0,61258302
+Clarke Avenue,unknown,,,1,286.0,0.0,61261175
+Muratore Court,unknown,,,1,282.0,0.02,61238424
+Estate Road,unknown,,,1,282.0,0.02,61234787
+Eucalyptus Drive,unknown,,,1,282.0,0.0,61262049
+Titania Terrace,unknown,,,1,282.0,0.0,69934861
+Sayers Track,unknown,,,1,279.0,0.0,45622462
+Staves Road,unknown,,,1,278.0,0.02,61262043
+Sundew Parade,unknown,,,1,276.0,0.0,66593245
+Eve Street,unknown,,,3,274.0,0.03,61241578 61241579 61262143
+Pau Road,unknown,,,1,273.0,0.0,61238336
+Yarra Valley Conduit Track,unknown,,,5,273.0,0.0,61237825 61237826 61261210 69934993 69934995
+Britannia Creek Road,unknown,,,3,270.0,0.0,61238487 61238488 69934519
+Malletgum Lane,unknown,,,3,263.0,0.01,61259718 61259752 61259753
+Maroondah Rear Access Road,park,park_street,,4,263.0,0.0,68765285 68765295 69934929 69934930
+Paperbark Road,unknown,,,1,262.0,0.03,68766891
+Tea Tree Lane,unknown,,,1,261.0,0.03,61262050
+Fir Tree Track,unknown,,,3,260.0,0.0,61237137 69934791 69934793
+Avonside Road,unknown,,,2,258.0,0.0,60849798 61237197
+Pioneer Road,unknown,,,1,257.0,0.0,61242432
+Gerber Road,unknown,,,1,252.0,0.0,66592807
+Beenak East Road,unknown,,,2,251.0,0.0,61238572 61261990
+Blake Street,unknown,,,4,250.0,0.04,61246471 61257511 61257512 61258666
+Poachers Track,unknown,,,1,249.0,0.0,69148074
+Howells Road,unknown,,,2,248.0,0.01,61259961 61261018
+Boucher Lane,park,park_street,,2,248.0,0.0,16175500 68766930
+Lara Court,unknown,,,3,247.0,0.0,61234687 61262003 61262005
+Alfred Street,unknown,,,1,247.0,0.0,61258562
+Moore Crescent,unknown,,,1,247.0,0.0,61234564
+Wannawong Road,park,park_street,,1,247.0,0.0,69934478
+Mt Riddell Road,unknown,,,2,244.0,0.0,43937100 61239067
+Five Ways Track,unknown,,,2,242.0,0.0,76255754 76255755
+Peters Road,unknown,,,1,241.0,0.0,61234521
+Ben Cairn Drive,unknown,,,2,236.0,0.0,61234715 61234716
+Armstrong Creek Road,unknown,,,2,234.0,0.02,61259027 61259029
+Denham Road,unknown,,,2,233.0,0.0,61260476 61260477
+Wattle Grove,unknown,,,1,227.0,0.03,61241744
+Ardill Street,unknown,,,2,226.0,0.0,53233002 66592874
+Anne Street,unknown,,,1,220.0,0.0,61262093
+Alberton Road,park,park_street,,1,216.0,0.0,69934601
+Acacia Court,unknown,,,1,215.0,0.0,61258944
+Barbers Road,park,park_street,,2,214.0,0.0,69934714 69934715
+Indigo Street,unknown,,,1,212.0,0.0,61236381
+Mernda Road,unknown,,,1,209.0,0.03,61239036
+Woodvale Road,unknown,,,1,207.0,0.02,61234504
+Adams Place,unknown,,,1,207.0,0.0,66593226
+Mcgregor Avenue E,unknown,,,1,207.0,0.0,61262125
+Willandara Road,unknown,,,1,206.0,0.02,61900743
+Rowson Road,unknown,,,1,206.0,0.0,68765947
+Hutchinson Road,unknown,,,1,203.0,0.0,66592822
+Mcmasters Road,unknown,,,1,201.0,0.02,61261792
+Hoskins Street,unknown,,,1,199.0,0.0,61262066
+Torbetts Road,unknown,,,1,198.0,0.0,61261984
+Hexham Road,unknown,,,1,198.0,0.0,61234721
+Fleming Street,unknown,,,2,196.0,0.0,61237649 61262145
+Harpers Drive,park,park_street,,9,195.0,0.0,54492492 54492511 54492514 54492515 54492519 54492529 54492530 54749120 66268591
+Janesdell Avenue,park,park_street,,2,195.0,0.0,69148081 69148195
+Irruka Road,unknown,,,2,194.0,0.0,61240123 61240461
+Wombalano Road,unknown,,,1,193.0,0.0,69934605
+Brand Street,unknown,,,1,190.0,0.0,61262095
+Balmoral Avenue,unknown,,,1,190.0,0.03,61262172
+Jitsu Road,unknown,,,1,187.0,0.0,61262178
+Hazel Street,unknown,,,1,182.0,0.0,62832472
+Marlino Avenue,unknown,,,1,182.0,0.0,61234796
+Unamed,park,park_street,,5,181.0,0.0,58399001 58399002 58399003 58399015 58399032
+Potter Road,unknown,,,1,181.0,0.0,61260807
+Gordon Grove,unknown,,,1,179.0,0.0,61262098
+Paynes Road,unknown,,,2,178.0,0.0,61234725 68766526
+Ronald Avenue,unknown,,,1,173.0,0.0,61260573
+Douglas Avenue,unknown,,,1,173.0,0.0,61236586
+Henley Bridge Road,unknown,,,2,172.0,0.0,61257950 61257951
+Horizon Road,unknown,,,1,170.0,0.0,61262100
+Upper Coonara Road,park,park_street,,3,169.0,0.0,68766939 68766942 68766971
+Haig Road,unknown,,,2,168.0,0.0,73631754 73631755
+Westridge Road,unknown,,,1,168.0,0.0,72953201
+Whelans Road,unknown,,,3,167.0,0.0,61237750 61237893 61237989
+Pheasant Parade,unknown,,,2,164.0,0.0,61238027 61262168
+Blacks Road,unknown,,,1,164.0,0.04,61234565
+Hillandale Road,unknown,,,1,164.0,0.0,61234532
+Ada Street,unknown,,,2,163.0,0.0,69934634 69934635
+Cecil Court,unknown,,,2,163.0,0.0,61234708 61234709
+Camms Road,unknown,,,1,156.0,0.0,61262033
+Taylors Track,unknown,,,2,156.0,0.0,61262460 61262525
+Hampstead Close,unknown,,,1,155.0,0.0,72641922
+Grant Street,unknown,,,1,155.0,0.0,66593194
+Belbrook Road,unknown,,,1,154.0,0.0,62832449
+Glory Avenue,unknown,,,1,152.0,0.0,61262146
+Ricketts Court,unknown,,,2,149.0,0.02,69148153 69148154
+Ryans Road,unknown,,,1,148.0,0.0,61237380
+Blackwood Avenue,unknown,,,1,146.0,0.0,61238273
+Crisp Street,unknown,,,1,145.0,0.0,66268621
+Government Road,park,park_street,,1,145.0,0.0,59008847
+Postill Lane,unknown,,,1,143.0,0.05,68764989
+Track 12 N,unknown,,,1,143.0,0.0,70481005
+Stream Road,unknown,,,1,142.0,0.04,61260972
+Webster Road,unknown,,,1,142.0,0.0,66268615
+Cedar Grove,unknown,,,1,140.0,0.0,61238997
+Little Brook Close,unknown,,,1,139.0,0.0,61239314
+Colehurst Crescent,unknown,,,1,137.0,0.0,60852467
+Forest Road,park,park_street,,1,135.0,0.0,58114361
+Wombat Way,unknown,,,1,135.0,0.0,61239721
+Timber Road,unknown,,,1,134.0,0.0,61240378
+Hill Street,park,park_street,,2,132.0,0.0,44230361 45622017
+Carrol Road,unknown,,,2,131.0,0.0,68765993 68765994
+Mountain Ash Paddocks Track,unknown,,,1,130.0,0.0,69934824
+Recreation Road,unknown,,,1,129.0,0.05,61261016
+Olive Grove,unknown,,,1,129.0,0.0,61260502
+Barra Close,unknown,,,1,128.0,0.0,61247420
+Horswood Road,park,park_street,,4,126.0,0.0,40019152 40019162 40304535 66625330
+Glasgow Road,park,park_street,,1,125.0,0.0,59008811
+Emerald Close,unknown,,,1,123.0,0.0,61260117
+Selby Road,unknown,,,1,121.0,0.0,61241331
+Mount Road,unknown,,,1,117.0,0.0,61262034
+Sydney Avenue,unknown,,,1,116.0,0.0,66592881
+Alexander Road,unknown,,,1,116.0,0.0,61234477
+Donnellys Weir Road,park,park_street,,3,115.0,0.0,71661202 71661214 71661332
+Kaye Road,unknown,,,1,115.0,0.0,61234539
+Sussex Street,unknown,,,1,114.0,0.0,61234728
+Red Hill Road,unknown,,,1,114.0,0.0,73613714
+Warwick Farm Road,unknown,,,1,113.0,0.0,61239626
+Glen Harrow Heights Road,unknown,,,1,111.0,0.0,66592866
+Yarraview Road,unknown,,,2,111.0,0.0,61259019 61260559
+Crosley Street,unknown,,,1,109.0,0.0,66592823
+Bright Street,unknown,,,1,108.0,0.0,61262144
+Martin Place,unknown,,,1,107.0,0.0,61239722
+Gable Lane,unknown,,,1,107.0,0.0,61258659
+Ruthven Street,unknown,,,1,106.0,0.0,69934899
+Osprey Road,unknown,,,2,100.0,0.04,66593306 69061929
+James Lane,unknown,,,1,98.0,0.0,77141039
+Tekoi Avenue,unknown,,,1,97.0,0.05,66592784
+Rothiemay Lane,unknown,,,3,97.0,0.0,61234674 61262062 61262063
+Quarry Road,unknown,,,1,95.0,0.0,61244477
+Toroa Track,unknown,,,2,95.0,0.06,62832453 62832454
+Garnook Grove,unknown,,,1,94.0,0.0,61234754
+Jacka Street,unknown,,,1,93.0,0.0,61234723
+Govt No 116 Road,unknown,,,1,93.0,0.0,61246351
+Rankins Road,park,park_street,,2,91.0,0.03,45110564 57581073
+Mineshaft Hill Track,unknown,,,1,86.0,0.0,76253843
+Sunnyside Avenue,park,park_street,,1,85.0,0.0,68766933
+Govt No 118 North Road,unknown,,,2,83.0,0.0,69934570 69934573
+Colver Close,unknown,,,1,83.0,0.0,61249434
+Range Road,park,park_street,,3,83.0,0.0,67320372 67320373 67320376
+Brock Spur Track,unknown,,,1,82.0,0.07,68764649
+Albert Road,unknown,,,2,81.0,0.0,68766200 68766201
+Dom Dom Road,unknown,,,1,77.0,0.0,68723647
+Norris Crescent,unknown,,,1,75.0,0.0,61259026
+Prospect Road,unknown,,,1,73.0,0.05,61250029
+Boys Farm Track,unknown,borderline,,1,73.0,0.21,40018859
+Ben Cairn Road,unknown,,,1,70.0,0.14,61241740
+School Road,unknown,,,1,70.0,0.0,69957485
+Ash Court,unknown,,,1,70.0,0.0,61260958
+Govt No 119 Road,unknown,,,2,68.0,0.0,61246473 61246474
+Old Warburton Road,unknown,,,1,68.0,0.18,61238422
+Marshall Terrace,unknown,,,1,67.0,0.0,59008789
+Long Pockitt Lane,park,park_street,,1,67.0,0.0,15555765
+Silvergum Street,unknown,,,1,64.0,0.0,69934636
+Grandview Crescent,unknown,,,1,64.0,0.0,61234707
+Belgrave - Hallam Road,unknown,,,1,63.0,0.0,61237930
+Elm Court,unknown,,,1,63.0,0.0,61260967
+Whinwell Street,unknown,,,1,61.0,0.0,61262159
+Glover Court,park,park_street,,1,61.0,0.0,58998998
+Plush Mews,unknown,,,1,60.0,0.06,61244576
+Merretts Road,unknown,,,1,59.0,0.0,61257678
+Road 4,unknown,,,1,59.0,0.0,19082015
+Maxwells Road,park,park_street,,1,58.0,0.08,52190559
+Watermill Track,unknown,,,1,56.0,0.0,61242332
+Margaret Avenue,unknown,,,1,55.0,0.0,61234805
+Taber Lane,unknown,,,1,53.0,0.0,61262131
+Messmate Close,unknown,,,1,53.0,0.14,61900756
+Clarke Road,park,park_street,,1,49.0,0.0,40272816
+Rosedale Close,unknown,,,1,48.0,0.0,61247699
+Wratten Close,unknown,,,1,46.0,0.0,61249435
+River Road,unknown,,,1,46.0,0.0,61262158
+Glenholme Avenue,unknown,,,1,45.0,0.0,61234724
+Boronia Avenue,unknown,,,1,41.0,0.0,61262097
+Rona Street,park,park_street,,1,41.0,0.0,67316577
+Driller Place,unknown,,,1,39.0,0.0,61262163
+Abrahams Track,unknown,,,1,39.0,0.09,40018813
+Road 48,unknown,borderline,,1,37.0,0.27,61241991
+Scealeys Track,unknown,,,1,37.0,0.0,56794184
+Alpina Track,unknown,,,1,37.0,0.0,70481070
+Birdwood Avenue,park,park_street,,1,36.0,0.0,67316579
+Mathias Road,unknown,,,1,35.0,0.0,70480987
+Road 17,unknown,,,1,34.0,0.0,68767787
+Lyrebird Road,unknown,,,1,34.0,0.0,68766283
+Gun Club Track,unknown,,,1,33.0,0.0,61260343
+Ferngully Grove,unknown,,,1,33.0,0.0,61239002
+Parker Lane,unknown,,,1,33.0,0.0,61239034
+Pine Road,unknown,,,1,32.0,0.0,12509321
+Dixons Road,unknown,,,1,32.0,0.0,66268468
+Angle Track,unknown,,,1,31.0,0.0,70481050
+Selby - Aura Road,park,park_street,,1,31.0,0.0,62799060
+Winifred Street,unknown,,,1,31.0,0.0,66593186
+Old Monbulk Road,park,park_street,,1,30.0,0.0,69934836
+Boundary Road,park,park_street,,3,30.0,0.0,41638827 53017175 53017176
+Monda Avenue,unknown,,,1,30.0,0.0,61234480
+Native Track,unknown,borderline,,1,30.0,0.24,72931198
+Edzell Road,park,park_street,,1,30.0,0.29,65087001
+Gordon Avenue,park,park_street,,1,29.0,0.0,69934783
+Baynes Park Road,park,park_street,,1,29.0,0.19,38233224
+Road Three,unknown,,,1,29.0,0.0,47121753
+Road 1,unknown,borderline,,1,28.0,0.54,69934961
+Crooks Road,park,park_street,,1,28.0,0.0,68766941
+Old Coach Road,unknown,borderline,,1,28.0,0.23,61245420
+Boundary Track,unknown,,,1,27.0,0.0,76255276
+Wilson Street,unknown,,,1,27.0,0.0,61262129
+Broadies Road,unknown,borderline,,1,26.0,0.26,73631777
+Glenwood Link Track,unknown,,,1,26.0,0.0,69934731
+Native Cherry Track,unknown,,,1,26.0,0.0,57581131
+Don Crescent,unknown,,,1,25.0,0.17,61241580
+Dargon Track,unknown,,,1,25.0,0.14,40018847
+East Beenak Road,unknown,,,1,24.0,0.0,61261019
+Howitt Road,unknown,borderline,,1,23.0,0.21,61238327
+Alpine Track,park,park_street,,1,23.0,0.0,69148093
+Noosa Break,unknown,,,1,22.0,0.0,56794160
+Inverness Track,unknown,,,1,21.0,0.0,70496485
+Leech Road,unknown,,,1,21.0,0.0,66031994
+Track 18,unknown,,,1,21.0,0.0,70480913
+Reids Tramline Walk,unknown,,,2,20.0,0.0,55331738 55331753
+Foy Lane,park,park_street,,1,19.0,0.0,55331338
+Sec 2 Track,unknown,,,1,19.0,0.0,66031993
+Park Road,unknown,,,2,19.0,0.0,55782796 76254883
+Pavitt Lane,park,park_street,,1,19.0,0.0,69934803
+Victoria Road,park,park_street,,1,17.0,0.0,57985402
+Selby Conservation Northern Fire Access Track,unknown,borderline,,1,17.0,0.24,61243178
+Hilton Road,unknown,,,1,16.0,0.0,69934609
+Ash Landing Road,unknown,,,1,16.0,0.0,68767085
+Rosemont Road,unknown,borderline,,1,16.0,0.31,68766151
+Simpsons Road,park,park_street,,1,14.0,0.0,69934808
+Apm Track,unknown,,,1,14.0,0.0,65087325
+Road 18,unknown,borderline,,1,14.0,0.52,61241577
+Green Street,unknown,,,1,13.0,0.0,61236320
+Hansen Road,park,park_street,,1,12.0,0.0,60699316
+Fishers Track,unknown,,,1,12.0,0.0,66592917
+George Street,unknown,,,1,10.0,0.0,62513852
+Old Mountain Road,unknown,,,1,10.0,0.0,67320362
+Philippa Road,park,park_street,,1,9.0,0.0,69148225
+Mt Jerusalem Track,unknown,,,1,8.0,0.0,62905789
+Radford Road,unknown,,,1,7.0,0.0,68766446
+Dodds Road,unknown,,,1,7.0,0.0,62513819
+Selby Conservation Northern Fire Access Track,unknown,,,1,6.0,0.0,61243179
+The Gap Track,unknown,,,1,5.0,0.0,63676637
+Osborne Road,council,,nillumbik,1,4.0,0.0,73379960
+Wallace Road,council,,nillumbik,1,1.0,0.0,75320018
+Duffys Road,unknown,,,1,1.0,0.0,61262694
+Buttermans Track,council,,nillumbik,1,1.0,0.0,73381716

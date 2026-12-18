@@ -4,9 +4,8 @@ A free website for Victoria, Australia. Type an address or tap a road and it tel
 who manages the road (the state government or the local council) and who to contact
 about problems like potholes.
 
-Currently covers **Nillumbik**, **Banyule**, **Manningham**, **Whittlesea**, **Darebin**, **Boroondara**, **Whitehorse**, **Maroondah** and **Yarra**.
+Currently covers **Nillumbik**, **Banyule**, **Manningham**, **Whittlesea**, **Darebin**, **Boroondara**, **Whitehorse**, **Maroondah**, **Yarra**, **Yarra Ranges** and **Murrindindi**.
 
-Not yet: Yarra Ranges and Murrindindi. They're mostly state forest, which needs the STATE_FORESTS (or PLM25) dataset first, or most of their tracks would be labelled vaguely.
 
 ## Folder structure
 
@@ -25,7 +24,7 @@ who-owns-that-road-/
       contacts.json               contact details (edited by hand, checked by a person)
   scripts/               Python that turns raw government data into the files in docs/data
     config.py            All settings in one place (layer names, field names, method dials)
-    01_download.py       Downloads raw data into data/raw (roads, council and park boundaries, DTP roads)
+    01_download.py       Downloads raw data into data/raw (roads, council, park and state forest boundaries, DTP roads)
     02_inspect.py        Prints the field names and values in the raw data
     03_build.py          Works out who manages each road, writes docs/data and data/review
     requirements.txt     Python packages needed
@@ -50,9 +49,9 @@ python -m venv .venv
 .venv\Scripts\activate            (Windows)   or   source .venv/bin/activate   (Mac/Linux)
 pip install -r scripts/requirements.txt
 
-python scripts/01_download.py     about 5 minutes; about 200 MB into data/raw
+python scripts/01_download.py     about 10 minutes; about 600 MB into data/raw
 python scripts/02_inspect.py      optional: check field names after a data refresh
-python scripts/03_build.py        about 20 seconds
+python scripts/03_build.py        about 3 to 4 minutes
 ```
 
 Then commit the changed files in `docs/data/` and `data/review/`.
@@ -60,7 +59,7 @@ Then commit the changed files in `docs/data/` and `data/review/`.
 ### Adding a council
 
 1. Add its name (as spelt in Vicmap's `lga_name`, e.g. `BANYULE`) to `COUNCILS` in `scripts/config.py`.
-2. Make sure `DOWNLOAD_BBOX` covers it, then re-run all three scripts.
+2. Make sure one of the `DOWNLOAD_BBOXES` covers it (or add a box), then re-run all three scripts.
 3. Add its contact details to `docs/data/contacts.json`, checked against the council's own website.
 4. Read `data/review/review_<council>.csv` and the build output before publishing.
 
@@ -79,8 +78,8 @@ Then commit the changed files in `docs/data/` and `data/review/`.
      mostly suburban laneways and are shown as "lane: probably council". Tested on Nillumbik: about 2% of council
      road length is wrongly caught by this rule, and some private roads are missed.
 4. **Park roads**: a road that isn't a state road or a Vicmap-coded council road, and lies at
-   least 50% inside a park or reserve (PARKRES), is shown as a park road with the park's name and
-   manager (Parks Victoria, Melbourne Water, etc.). Sealed, named streets caught this way are
+   least 50% inside a park or reserve (PARKRES) or a DEECA state forest (PLM25), is shown as a park
+   road with the park or forest's name and manager (Parks Victoria, DEECA, Melbourne Water, etc.). Sealed, named streets caught this way are
    flagged "may be the council" and listed for review.
 5. **Freeways and proposed roads**: Vicmap freeway segments (class 0) that aren't on DTP's list
    point people to DTP rather than the council. Proposed roads (road status "P", e.g. North East

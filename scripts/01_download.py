@@ -7,6 +7,7 @@ Downloads:
   - Vicmap council (LGA) boundaries for the download box   (Vicmap WFS)
   - Vicmap road lines for the download box                 (Vicmap WFS)
   - Parks and conservation reserves for the download box   (Vicmap WFS, PARKRES)
+  - Public land management (state forests) for the box     (Vicmap WFS, PLM25)
   - DTP Managed Roads, statewide                           (DTP open data, GeoJSON)
   - Each dataset's catalogue record (licence, last updated) for attribution
 
@@ -38,7 +39,7 @@ def check_wfs_layers():
     names = [el.text for el in ET.fromstring(xml).iter() if el.tag.endswith("}Name") and el.text]
     (C.RAW_DIR / "vicmap_wfs_layer_names.txt").write_text("\n".join(sorted(set(names))))
     ok = True
-    for wanted in (C.VICMAP_ROAD_LAYER, C.VICMAP_LGA_LAYER, C.VICMAP_PARK_LAYER):
+    for wanted in (C.VICMAP_ROAD_LAYER, C.VICMAP_LGA_LAYER, C.VICMAP_PARK_LAYER, C.VICMAP_PLM_LAYER):
         if wanted in names:
             print(f"  OK   {wanted}")
             continue
@@ -54,9 +55,17 @@ def check_wfs_layers():
 
 
 def download_wfs(layer, out_name):
-    """Download every feature of a WFS layer inside the download box, page by page."""
-    minx, miny, maxx, maxy = C.DOWNLOAD_BBOX
+    """Download every feature of a WFS layer inside the download boxes, page by page."""
+    features = []
+    for box in C.DOWNLOAD_BBOXES:
+        features += download_box(layer, box)
+    finish(layer, features, out_name)
+
+
+def download_box(layer, box):
+    minx, miny, maxx, maxy = box
     features, start = [], 0
+    print(f"  box {box}")
     while True:
         page = get(
             C.VICMAP_WFS_URL,
@@ -73,6 +82,10 @@ def download_wfs(layer, out_name):
         if len(batch) < PAGE_SIZE:
             break
         start += PAGE_SIZE
+    return features
+
+
+def finish(layer, features, out_name):
     if not features:
         sys.exit(f"No features returned for {layer}. If the box is right, the "
                  "server may be reading the bbox as lat,lon. Swap the order to test.")
@@ -128,6 +141,7 @@ def datavic_records(sources):
         "vicmap_road": "vicmap-transport-road-line",
         "vicmap_lga": "vicmap-admin-local-government-area-lga-polygon-aligned-to-property",
         "parkres": "parks-and-conservation-reserves-parkres",
+        "plm25": "public-land-management-plm25",
     }.items():
         try:
             sources[key] = summarise(ckan_record(api, slug), C.VICMAP_WFS_URL)
@@ -144,6 +158,8 @@ def main():
     download_wfs(C.VICMAP_LGA_LAYER, "vicmap_lga.geojson")
     print("Downloading parks and reserves...")
     download_wfs(C.VICMAP_PARK_LAYER, "parkres.geojson")
+    print("Downloading public land management (state forests)...")
+    download_wfs(C.VICMAP_PLM_LAYER, "plm25.geojson")
     print("Downloading Vicmap road lines (can take a few minutes)...")
     download_wfs(C.VICMAP_ROAD_LAYER, "vicmap_roads.geojson")
     download_dtp_managed_roads(sources)
