@@ -62,13 +62,15 @@ so `verified` is `false` and the site shows a warning.
 - Nillumbik after hours: 03 9433 3334. Same source and status.
 - Banyule City Council: 03 9490 4222, enquiries@banyule.vic.gov.au. Check at https://www.banyule.vic.gov.au/Contact-us
 - Manningham Council: 03 9840 9333, manningham@manningham.vic.gov.au. Check at https://www.manningham.vic.gov.au/contact-us
-- City of Whittlesea: 03 9217 2170 (after hours reaches the emergency team), info@whittlesea.vic.gov.au. Check at https://www.whittlesea.vic.gov.au/About-us/Contact-us/Contact-details
-- Darebin City Council: 03 8470 8888, mailbox@darebin.vic.gov.au. Check at https://www.darebin.vic.gov.au/About-council/Contact-us
-- City of Boroondara: 03 9278 4444 (24/7 for urgent matters). **Email not confirmed** (left out). Check at https://www.boroondara.vic.gov.au/contact
-- Whitehorse City Council: 03 9262 6333, customer.service@whitehorse.vic.gov.au. Check at https://whitehorse.vic.gov.au/about-council/contact-us
-- Maroondah City Council: 1300 88 22 33, maroondah@maroondah.vic.gov.au. Check at https://www.maroondah.vic.gov.au/Customer-service/Contact-us
-- City of Yarra: 03 9205 5555, info@yarracity.vic.gov.au. Check at https://www.yarracity.vic.gov.au/contact-us
-- No after-hours numbers found for Banyule, Manningham, Darebin, Whitehorse, Maroondah or Yarra.
+Confirmed by hand on 18 Dec 2026 (`verified: true` in contacts.json):
+- City of Whittlesea: 03 9217 2170, info@whittlesea.vic.gov.au. After hours: same number, after-hours team handles urgent matters.
+- Darebin City Council: 03 8470 8888, mailbox@darebin.vic.gov.au. After hours: 03 8470 8889 (separate urgent line).
+- City of Boroondara: 03 9278 4444, also 24/7 for emergencies. **No email listed.**
+- Whitehorse City Council: 03 9262 6333, customer.service@whitehorse.vic.gov.au. After hours: same number.
+- Maroondah City Council: 1300 88 22 33, maroondah@maroondah.vic.gov.au. After hours: same number.
+- City of Yarra: 03 9205 5555, info@yarracity.vic.gov.au. After hours: same number, follow the prompts.
+
+- No after-hours numbers found for Banyule or Manningham (not yet confirmed).
 - Parks Victoria: 13 1963, info@parks.vic.gov.au. Check at https://www.parks.vic.gov.au/contact-us
 - Melbourne Water: 131 722 (urgent issues). No general email used. Check at https://www.melbournewater.com.au/about/contact-us
 - DEECA: no contact listed (number couldn't be confirmed).

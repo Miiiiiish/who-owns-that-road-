@@ -160,6 +160,13 @@
       rows += "<dt>Phone</dt><dd><a href='tel:" + esc(c.phone.replace(/\s/g, "")) + "'>" +
         esc(c.phone) + "</a>" + (c.phone_note ? " (" + esc(c.phone_note) + ")" : "") + "</dd>";
     }
+    if (c.after_hours_phone && c.after_hours_phone === c.phone) {
+      var note = c.after_hours_note || "same number";
+      rows += "<dt>Urgent, after hours</dt><dd>" + esc(note.charAt(0).toUpperCase() + note.slice(1)) + "</dd>";
+    } else if (c.after_hours_phone) {
+      rows += "<dt>Urgent, after hours</dt><dd><a href='tel:" + esc(c.after_hours_phone.replace(/\s/g, "")) + "'>" +
+        esc(c.after_hours_phone) + "</a>" + (c.after_hours_note ? " (" + esc(c.after_hours_note) + ")" : "") + "</dd>";
+    }
     if (c.email) {
       rows += "<dt>Email</dt><dd><a href='mailto:" + esc(c.email) + "'>" + esc(c.email) + "</a></dd>";
     }
@@ -473,11 +480,17 @@
         note += "<p class='notice'>Traffic lights are managed by the Department of Transport and Planning, " +
           "whoever manages the road. Phone <a href='tel:131170'>13 11 70</a> (24 hours).</p>";
       } else if (picked.some(function (p) { return p.urgent; })) {
-        var urgentPhone = isState ? who.phone : (who.after_hours_phone || who.phone);
+        var tel = function (n) { return "<a href='tel:" + esc(n.replace(/\s/g, "")) + "'>" + esc(n) + "</a>"; };
+        var phones;
+        if (isState) {
+          phones = tel(who.phone) + " (24 hours)";
+        } else if (who.after_hours_phone && who.after_hours_phone !== who.phone) {
+          phones = tel(who.phone) + " (business hours) or " + tel(who.after_hours_phone) + " (after hours)";
+        } else {
+          phones = tel(who.phone) + (who.after_hours_phone ? " (day or night)" : "");
+        }
         note += "<p class='notice'>If it's blocking the road or dangerous right now, please phone instead: " +
-          "<a href='tel:" + esc(urgentPhone.replace(/\s/g, "")) + "'>" + esc(urgentPhone) + "</a>" +
-          (isState ? " (24 hours)" : (who.after_hours_phone ? " (after hours)" : "")) +
-          ". In an emergency, call 000.</p>";
+          phones + ". In an emergency, call 000.</p>";
       }
       el("urgent-note").innerHTML = note;
 
