@@ -16,6 +16,8 @@
       "name": "Nillumbik Shire Council",
       "phone": "03 9433 3111",
       "phone_note": "business hours",
+      "after_hours_phone": "03 9433 3334",
+      "after_hours_note": "urgent council road matters outside business hours",
       "email": "nillumbik@nillumbik.vic.gov.au",
       "web": "https://www.nillumbik.vic.gov.au/Contact-us",
       "web_label": "Council contact page",

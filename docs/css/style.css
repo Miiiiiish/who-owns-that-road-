@@ -98,3 +98,26 @@ a { color: #0b5cad; }
   #map { flex: 2; height: 70vh; }
   .result { flex: 1; align-self: flex-start; }
 }
+
+/* Report a problem: quick-pick buttons and photo */
+.chips { border: 0; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips legend { font-weight: 600; margin-bottom: .4rem; padding: 0; }
+.chip {
+  font: inherit; font-size: .95rem; padding: .45rem .8rem; border-radius: 999px;
+  border: 2px solid #888; background: #fff; color: var(--text); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--state); border-color: var(--state); color: #fff; }
+.chip[aria-pressed="true"]::before { content: "\2713  "; }  /* tick, so it's not colour alone */
+.photo-row { margin: .75rem 0 .25rem; }
+#photo-preview img {
+  display: block; max-width: 100%; max-height: 220px; margin-top: .5rem;
+  border-radius: 6px; border: 1px solid #ccc;
+}
+.link-button {
+  font: inherit; font-size: .95rem; background: none; border: 0; padding: .25rem 0;
+  color: #0b5cad; text-decoration: underline; cursor: pointer;
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.button[hidden] { display: none; }

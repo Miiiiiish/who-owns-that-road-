@@ -5,7 +5,8 @@
   1. Load data/areas.json (which councils are built) and data/contacts.json.
   2. For each council, draw its boundary and its roads, coloured by manager.
   3. Tapping a road, searching an address, or "Use my location" fills in the
-     "Road details" panel, including a prefilled problem report.
+     "Road details" panel, including a problem report with quick-pick
+     problems and an optional photo.
 
   Address search uses Nominatim (OpenStreetMap). Its usage policy asks for no
   more than one request per second and no search-as-you-type, so we only
@@ -194,43 +195,81 @@
     wireReport(props, who, !!(props.other_council || props.check));
   }
 
-  // ---------------------------------------------------------------- prefilled problem report
-  // Nothing is sent by this site: "Email" opens the person's own email app with
-  // the details filled in, and "Copy" puts the same text on their clipboard for
-  // pasting into an online form.
+  // ---------------------------------------------------------------- problem report
+  // Nothing is sent or uploaded by this site. Depending on the device:
+  //  - no photo:            "Email" opens the person's own email app, all filled in
+  //  - photo + phone:       "Send report with photo" opens the phone's Share menu with
+  //                         the photo and text (email links can't carry attachments,
+  //                         and the Share menu can't fill in the recipient, so we
+  //                         offer a "Copy email address" button alongside)
+  //  - photo + computer:    "Email" opens as usual; they attach the photo themselves
+  //  - state roads:         no email address, so copy/share and use DTP's online form
+
+  // Quick-pick problems. urgent: show "phone now if it's dangerous".
+  // signals: traffic lights are run by the state, whoever manages the road.
+  var PROBLEMS = [
+    { label: "Pothole" },
+    { label: "Rubbish or dumped items" },
+    { label: "Fallen tree or branch", urgent: true },
+    { label: "Damaged or missing sign" },
+    { label: "Faded line markings" },
+    { label: "Flooding or blocked drain", urgent: true },
+    { label: "Damaged footpath or kerb" },
+    { label: "Overgrown trees or grass" },
+    { label: "Dead animal" },
+    { label: "Traffic lights not working", urgent: true, signals: true }
+  ];
+
+  // Kept between road selections, so tapping a different road doesn't lose
+  // the photo or the ticked problems.
+  var report = { picked: [], photo: null, photoUrl: null };
+
+  var canShareFiles = (function () {
+    try {
+      var f = new File(["x"], "x.jpg", { type: "image/jpeg" });
+      return !!(navigator.canShare && navigator.canShare({ files: [f] }));
+    } catch (e) { return false; }
+  })();
+
   function reportHtml(who) {
     if (!who) return "";
-    var html = "<h3>Report a problem</h3>" +
-      "<label for='problem' class='field-label'>What's the problem? (optional)</label>" +
-      "<textarea id='problem' rows='3' placeholder='e.g. large pothole in the left lane, about 30 cm wide'></textarea>" +
-      "<div class='report-actions'>";
-    if (who.email) {
-      html += "<a id='email-report' class='button' href='#'>Email " + esc(who.name) + "</a>";
-    }
-    html += "<button type='button' id='copy-report' class='button secondary'>Copy report details</button></div>" +
-      "<p id='copy-status' class='small' aria-live='polite'></p>";
-    if (!who.email && who.web) {
-      html += "<p class='small'>Copy the details, then paste them into the " +
-        "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>" + esc(who.web_label || "online form") +
-        "</a>. For urgent hazards, phone " + esc(who.phone) + ".</p>";
-    } else {
-      html += "<p class='small'>Opens your own email app with the road and location filled in. " +
-        "Nothing is sent until you press send, so you can add a photo first.</p>";
-    }
-    return html;
+    var chips = PROBLEMS.map(function (p, i) {
+      var on = report.picked.indexOf(p.label) !== -1;
+      return "<button type='button' class='chip' data-i='" + i + "' aria-pressed='" + on + "'>" +
+        esc(p.label) + "</button>";
+    }).join("");
+    return "<h3>Report a problem</h3>" +
+      "<fieldset class='chips'><legend>What's the problem? Tap any that apply.</legend>" + chips + "</fieldset>" +
+      "<div id='urgent-note' aria-live='polite'></div>" +
+      "<label for='problem' class='field-label'>Anything else? (optional)</label>" +
+      "<textarea id='problem' rows='2' placeholder='e.g. about 30 cm wide, in the left lane near the bus stop'></textarea>" +
+      "<div class='photo-row'>" +
+        "<input type='file' id='photo-input' accept='image/*' class='visually-hidden' tabindex='-1'>" +
+        "<button type='button' id='photo-btn' class='button secondary'>Add a photo</button>" +
+        "<div id='photo-preview'></div>" +
+      "</div>" +
+      "<div class='report-actions'>" +
+        "<button type='button' id='share-report' class='button' hidden></button>" +
+        (who.email ? "<a id='email-report' class='button' href='#'>Email " + esc(who.name) + "</a>" : "") +
+        "<button type='button' id='copy-address' class='button secondary' hidden>Copy email address</button>" +
+        "<button type='button' id='copy-report' class='button secondary'>Copy report details</button>" +
+      "</div>" +
+      "<p id='copy-status' class='small' aria-live='polite'></p>" +
+      "<p id='report-help' class='small'></p>";
   }
 
-  function reportPoint(props) {
+  function reportPoint() {
     if (currentPoint) return currentPoint;
-    // Fallback: middle of the selected road
-    return { latlng: selectedLayer.getCenter(), source: "map" };
+    return { latlng: selectedLayer.getCenter(), source: "map" };  // fallback: middle of the road
   }
 
   function buildReport(props, unsure) {
-    var pt = reportPoint(props);
+    var pt = reportPoint();
     var lat = pt.latlng.lat.toFixed(5), lng = pt.latlng.lng.toFixed(5);
     var where = props.name + (props.suburb ? ", " + props.suburb : "");
-    var desc = (document.getElementById("problem") || {}).value || "";
+    var extra = ((document.getElementById("problem") || {}).value || "").trim();
+    var problem = report.picked.join(", ");
+    if (extra) problem = problem ? problem + ". " + extra : extra;
     var source = {
       map: "point I selected on a map",
       search: "searched address: " + (pt.label || ""),
@@ -241,41 +280,69 @@
       "",
       "I'd like to report a problem on " + where + ".",
       "",
-      "Problem: " + (desc.trim() || "[please describe, e.g. pothole, damaged sign, fallen tree]"),
+      "Problem: " + (problem || "[please describe, e.g. pothole, damaged sign, fallen tree]"),
       "",
       "Location: " + lat + ", " + lng + " (" + source + ")",
-      "Map: https://www.google.com/maps/search/?api=1&query=" + lat + "," + lng,
-      "",
-      "Nearest address or landmark: ",
-      "My name and phone (optional): ",
-      ""
+      "Map: https://www.google.com/maps/search/?api=1&query=" + lat + "," + lng
     ];
+    if (report.photo) lines.push("Photo: attached");
+    lines.push("", "Nearest address or landmark: ", "My name and phone (optional): ", "");
     if (unsure) {
       lines.push("I wasn't completely sure who manages this road, so please pass this on if it isn't yours.", "");
     }
     lines.push("Thanks.", "", "(Road found using Who Owns That Road?, " + location.origin + location.pathname + ")");
-    return { subject: "Road problem: " + where, body: lines.join("\n") };
+    var subject = (report.picked.length ? report.picked[0] + " on " : "Road problem: ") + where;
+    return { subject: subject, body: lines.join("\n") };
   }
 
   function wireReport(props, who, unsure) {
-    var emailLink = document.getElementById("email-report");
-    var copyBtn = document.getElementById("copy-report");
-    var problem = document.getElementById("problem");
-    if (!copyBtn) return;
+    if (!who || !document.getElementById("copy-report")) return;
+    var isState = who === contacts.state;
+    var el = function (id) { return document.getElementById(id); };
+    var status = el("copy-status");
 
-    function updateEmail() {
-      if (!emailLink) return;
+    // Quick-pick buttons
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (btn) {
+      btn.addEventListener("click", function () {
+        var label = PROBLEMS[+btn.dataset.i].label;
+        var at = report.picked.indexOf(label);
+        if (at === -1) report.picked.push(label); else report.picked.splice(at, 1);
+        btn.setAttribute("aria-pressed", at === -1);
+        refresh();
+      });
+    });
+    el("problem").addEventListener("input", refresh);
+
+    // Photo
+    el("photo-btn").addEventListener("click", function () { el("photo-input").click(); });
+    el("photo-input").addEventListener("change", function () {
+      var file = this.files && this.files[0];
+      this.value = "";  // so choosing the same photo again still fires
+      if (!file) return;
+      status.textContent = "Preparing photo…";
+      shrinkPhoto(file).then(function (small) {
+        if (report.photoUrl) URL.revokeObjectURL(report.photoUrl);
+        report.photo = small;
+        report.photoUrl = URL.createObjectURL(small);
+        status.textContent = "";
+        refresh();
+      });
+    });
+
+    // Send / copy
+    el("share-report").addEventListener("click", function () {
       var r = buildReport(props, unsure);
-      emailLink.href = "mailto:" + who.email + "?subject=" + encodeURIComponent(r.subject) +
-        "&body=" + encodeURIComponent(r.body);
-    }
-    updateEmail();
-    problem.addEventListener("input", updateEmail);
-
-    copyBtn.addEventListener("click", function () {
+      navigator.share({ files: [report.photo], title: r.subject, text: r.subject + "\n\n" + r.body })
+        .then(function () { status.textContent = "Shared. Check it sent from your email app."; },
+              function (err) { if (err.name !== "AbortError") status.textContent = "Couldn't open the Share menu. Try Copy report details instead."; });
+    });
+    el("copy-address").addEventListener("click", function () {
+      copyText(who.email).then(function () { status.textContent = "Email address copied: " + who.email; },
+        function () { status.textContent = "Email address: " + who.email; });
+    });
+    el("copy-report").addEventListener("click", function () {
       var r = buildReport(props, unsure);
       var text = r.subject + "\n\n" + r.body;
-      var status = document.getElementById("copy-status");
       copyText(text).then(function () {
         status.textContent = "Copied. Paste it into the email or online form.";
       }, function () {
@@ -285,6 +352,90 @@
         status.after(ta); ta.select();
       });
     });
+
+    function refresh() {
+      var r = buildReport(props, unsure);
+      var hasPhoto = !!report.photo;
+      var sharing = hasPhoto && canShareFiles;
+
+      // Urgent note
+      var picked = PROBLEMS.filter(function (p) { return report.picked.indexOf(p.label) !== -1; });
+      var note = "";
+      if (picked.some(function (p) { return p.signals; })) {
+        note += "<p class='notice'>Traffic lights are managed by the Department of Transport and Planning, " +
+          "whoever manages the road. Phone <a href='tel:131170'>13 11 70</a> (24 hours).</p>";
+      } else if (picked.some(function (p) { return p.urgent; })) {
+        var urgentPhone = isState ? who.phone : (who.after_hours_phone || who.phone);
+        note += "<p class='notice'>If it's blocking the road or dangerous right now, please phone instead: " +
+          "<a href='tel:" + esc(urgentPhone.replace(/\s/g, "")) + "'>" + esc(urgentPhone) + "</a>" +
+          (isState ? " (24 hours)" : (who.after_hours_phone ? " (after hours)" : "")) +
+          ". In an emergency, call 000.</p>";
+      }
+      el("urgent-note").innerHTML = note;
+
+      // Photo preview
+      el("photo-btn").textContent = hasPhoto ? "Change photo" : "Add a photo";
+      el("photo-preview").innerHTML = hasPhoto
+        ? "<img src='" + report.photoUrl + "' alt='Your photo of the problem'>" +
+          "<button type='button' id='photo-remove' class='link-button'>Remove photo</button>"
+        : "";
+      if (hasPhoto) {
+        el("photo-remove").addEventListener("click", function () {
+          URL.revokeObjectURL(report.photoUrl);
+          report.photo = report.photoUrl = null;
+          refresh();
+        });
+      }
+
+      // Which send buttons to show
+      var share = el("share-report"), email = el("email-report");
+      share.hidden = !sharing;
+      share.textContent = who.email ? "Send report with photo" : "Share report and photo";
+      if (email) {
+        email.hidden = sharing;
+        email.href = "mailto:" + who.email + "?subject=" + encodeURIComponent(r.subject) +
+          "&body=" + encodeURIComponent(r.body);
+      }
+      el("copy-address").hidden = !(sharing && who.email);
+
+      // Help text
+      var help;
+      if (sharing && who.email) {
+        help = "Your phone will ask which app to use. Choose your email app, then put " +
+          esc(who.email) + " in the To line (use Copy email address first).";
+      } else if (!who.email) {
+        help = "There's no email address for " + (isState ? "the " : "") + esc(who.name) + ". Copy the details, then paste them into their " +
+          "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>online form</a>" +
+          (hasPhoto ? " and add your photo there if the form allows it" : "") +
+          ". For urgent hazards, phone " + esc(who.phone) + " (24 hours).";
+      } else if (hasPhoto) {
+        help = "Your browser can't attach the photo for you. When your email opens, attach the photo before sending.";
+      } else {
+        help = "Opens your own email app with everything filled in. Nothing is sent until you press send.";
+      }
+      el("report-help").innerHTML = help;
+    }
+    refresh();
+  }
+
+  // Phone photos are often 3 to 12 MB. Shrink to 1600 px JPEG so the email sends
+  // quickly. Re-drawing the photo also drops its hidden metadata (e.g. camera
+  // GPS). If anything fails, use the original.
+  function shrinkPhoto(file) {
+    var MAX = 1600;
+    if (!window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bmp) {
+      var scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (resolve) {
+        c.toBlob(function (blob) {
+          resolve(blob ? new File([blob], "road-problem.jpg", { type: "image/jpeg" }) : file);
+        }, "image/jpeg", 0.85);
+      });
+    }).catch(function () { return file; });
   }
 
   function copyText(text) {
