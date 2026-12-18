@@ -80,6 +80,7 @@
     .then(function () {
       // Keep the order from areas.json (loading finishes in any order).
       areas.sort(function (x, y) { return x.order - y.order; });
+      document.getElementById("coverage-count").textContent = areas.length;
       document.getElementById("coverage-list").textContent =
         areas.map(function (a) { return councilName(a.slug); }).join(", ");
       var b = L.latLngBounds([]);
@@ -955,12 +956,13 @@
     locateBtn.hidden = true;
   } else {
     locateBtn.addEventListener("click", function () {
-      var label = locateBtn.textContent;
+      var labelEl = locateBtn.querySelector(".label") || locateBtn;   // keeps the pin icon
+      var label = labelEl.textContent;
       locateBtn.disabled = true;
-      locateBtn.textContent = "Finding you…";
+      labelEl.textContent = "Finding you…";
       setResult("<h2>Road details</h2><p>Finding your location…</p>");
 
-      function done() { locateBtn.disabled = false; locateBtn.textContent = label; }
+      function done() { locateBtn.disabled = false; labelEl.textContent = label; }
 
       navigator.geolocation.getCurrentPosition(function (pos) {
         done();

@@ -5,21 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Who Owns That Road? Victoria</title>
   <meta name="description" content="Find out whether a Victorian road is managed by the state government or the local council, and who to contact about problems like potholes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffbf47'/%3E%3Cpath d='M11 4 5 28M21 4l6 24' stroke='%231a1a1a' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 5v4M16 13v5M16 22v5' stroke='%231a1a1a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#16386f">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v=... makes browsers fetch the new file after an update. Change it whenever app.js or style.css changes. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-18b">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-18c">
 </head>
 <body>
   <a class="skip-link" href="#result">Skip to result</a>
 
   <header class="site-header">
-    <h1>Who Owns That Road?</h1>
-    <p class="tagline">Find out who manages a road in Victoria and who to contact about problems like potholes.</p>
-    <p class="coverage">Currently covers: <strong id="coverage-list">loading…</strong></p>
+    <div class="wrap">
+      <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#ffbf47"/><path d="M11 4 5 28M21 4l6 24" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 5v4M16 13v5M16 22v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/></svg> Who Owns That Road?</h1>
+      <p class="tagline">Find out who manages a road in Victoria and who to contact about problems like potholes.</p>
+      <details class="coverage">
+        <summary>Covers <span id="coverage-count">these</span> councils in Melbourne's north and east</summary>
+        <p id="coverage-list">loading…</p>
+      </details>
+    </div>
   </header>
 
   <main>
-    <form id="search-form" class="search" role="search">
+    <form id="search-form" class="search card" role="search">
       <label for="address">Search for a street or address</label>
       <p id="address-help" class="hint tight">Start typing a street name, then pick the right suburb from the list.</p>
       <div class="search-row">
@@ -33,8 +40,10 @@
         <button type="submit">Search</button>
       </div>
       <p id="street-status" class="visually-hidden" aria-live="polite"></p>
-      <button type="button" id="locate-btn" class="button secondary locate">Use my location</button>
-      <p class="hint">Or tap a road on the map.</p>
+      <div class="locate-row">
+        <button type="button" id="locate-btn" class="button secondary locate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg><span class="label">Use my location</span></button>
+        <p class="hint">or tap a road on the map.</p>
+      </div>
     </form>
 
     <div class="layout">
@@ -46,7 +55,9 @@
       </section>
     </div>
 
-    <div class="legend" aria-label="Map key">
+    <section class="legend card" aria-labelledby="legend-title">
+      <h2 id="legend-title">Map key</h2>
+      <div class="keys">
       <span class="key"><span class="swatch state"></span> State road (Department of Transport and Planning)</span>
       <span class="key"><span class="swatch council"></span> Council road</span>
       <span class="key"><span class="swatch lane"></span> Lane or minor road (probably council)</span>
@@ -54,7 +65,8 @@
       <span class="key"><span class="swatch parkarea"></span> Park, reserve or state forest</span>
       <span class="key"><span class="swatch unknown"></span> Not on the public road lists (often park tracks or private roads)</span>
       <span class="key"><span class="swatch boundary"></span> Council boundary</span>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -92,6 +104,6 @@
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/app.js?v=2026-12-18b"></script>
+  <script src="js/app.js?v=2026-12-18c"></script>
 </body>
 </html>
