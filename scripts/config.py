@@ -15,19 +15,26 @@ SITE_DATA_DIR = REPO_ROOT / "docs" / "data"     # small, map-ready files the web
 REVIEW_DIR = REPO_ROOT / "data" / "review"      # lists for a person to check (committed)
 
 # ---------------------------------------------------------------- area
-# Councils to build. Name must match the council name in the LGA dataset
-# (case-insensitive). Add more councils here later.
-COUNCILS = ["NILLUMBIK", "BANYULE", "MANNINGHAM",
-            "WHITTLESEA", "DAREBIN", "BOROONDARA", "WHITEHORSE", "MAROONDAH", "YARRA",
-            "YARRA RANGES", "MURRINDINDI"]
+# Councils built when no option is given. Names must match the council name in
+# the LGA dataset (lga_name, e.g. "MOONEE VALLEY"). Run either script with
+# --list to see every name, --councils "A,B" for a few, or --all for every
+# council in Victoria.
+COUNCILS = [
+    # north and east (Dec 2026)
+    "NILLUMBIK", "BANYULE", "MANNINGHAM", "WHITTLESEA", "DAREBIN", "BOROONDARA",
+    "WHITEHORSE", "MAROONDAH", "YARRA", "YARRA RANGES", "MURRINDINDI",
+    # west, plus Merri-bek and Hume, which fill the gap between west and north
+    "BRIMBANK", "HOBSONS BAY", "MARIBYRNONG", "MELTON", "MOONEE VALLEY", "WYNDHAM",
+    "MERRI-BEK", "HUME",
+]
 
-# Rough boxes (lon/lat) used only to keep downloads small. Together they cover
-# the councils above with a margin. Add a box when adding councils further out.
-# Features in more than one box are downloaded once.
-DOWNLOAD_BBOXES = [
-    (144.90, -37.92, 145.55, -37.36),   # inner and outer northeast Melbourne
-    (145.10, -38.00, 146.25, -36.90),   # Yarra Ranges and Murrindindi
-]  # each is: min lon, min lat, max lon, max lat
+# Areas in the LGA dataset that aren't councils (alpine resorts and other
+# unincorporated land, written "(UNINC)" in lga_name). --all leaves them out.
+SKIP_NAME_PARTS = ["(UNINC)"]
+
+# Each council's raw data is downloaded inside a box around its boundary,
+# widened by this much (degrees, about 1 km) so boundary roads are complete.
+BOX_MARGIN_DEG = 0.01
 
 # ---------------------------------------------------------------- Vicmap (WFS)
 # Victorian Government open data GeoServer, as listed on DataVic resource pages.
@@ -81,8 +88,9 @@ DTP_DATASET_ID = "dtp-managed-roads"
 
 # ---------------------------------------------------------------- method
 # Projected coordinate system for measuring lengths in metres.
-# EPSG:7855 = GDA2020 / MGA zone 55 (covers Melbourne).
-METRIC_CRS = "EPSG:7855"
+# EPSG:7899 = GDA2020 / Vicgrid: one system for the whole of Victoria.
+# (Before Dec 2026 we used EPSG:7855, MGA zone 55, which only suits the east.)
+METRIC_CRS = "EPSG:7899"
 
 # A Vicmap road segment counts as state-managed when at least this share of
 # its length lies within BUFFER_M metres of a DTP Managed Road line.
@@ -135,3 +143,48 @@ SIMPLIFY_M = 2
 COORD_DECIMALS = 6   # about 0.1 m
 
 HTTP_HEADERS = {"User-Agent": "who-owns-that-road-data-script/0.1"}
+
+
+# ---------------------------------------------------------------- helpers
+def slug(council):
+    """Council name -> file name part, e.g. "MOONEE VALLEY" -> "moonee_valley"."""
+    return council.lower().replace(" ", "_").replace("-", "_")
+
+
+def council_raw_dir(council):
+    return RAW_DIR / "councils" / slug(council)
+
+
+def council_args(description):
+    """Command-line options shared by 01_download.py and 03_build.py."""
+    import argparse
+    p = argparse.ArgumentParser(description=description)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--councils", help='comma-separated council names, e.g. "WYNDHAM,MELTON"')
+    g.add_argument("--all", action="store_true", help="every council in Victoria")
+    p.add_argument("--list", action="store_true", help="print the council names and stop")
+    p.add_argument("--refresh", action="store_true",
+                   help="download again even if already downloaded (01_download.py only)")
+    return p
+
+
+def pick_councils(args, known):
+    """The councils to work on, checked against the names in the LGA data."""
+    known = [k for k in known if not any(part in k for part in SKIP_NAME_PARTS)]
+    if args.all:
+        return known
+    wanted = ([c.strip().upper() for c in args.councils.split(",") if c.strip()]
+              if args.councils else COUNCILS)
+    missing = [c for c in wanted if c not in known]
+    if missing:
+        import difflib
+        hints = {m: difflib.get_close_matches(m, known, n=3) for m in missing}
+        raise SystemExit(f"Not council names in the LGA data: {hints}. Run with --list to see them all.")
+    return wanted
+
+
+def lga_file_is_statewide(path):
+    """Older downloads only held the councils near the download box."""
+    import json
+    names = {f["properties"]["lga_name"] for f in json.loads(path.read_text())["features"]}
+    return len(names) > 70

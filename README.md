@@ -4,7 +4,8 @@ A free website for Victoria, Australia. Type an address or tap a road and it tel
 who manages the road (the state government or the local council) and who to contact
 about problems like potholes.
 
-Currently covers **Nillumbik**, **Banyule**, **Manningham**, **Whittlesea**, **Darebin**, **Boroondara**, **Whitehorse**, **Maroondah**, **Yarra**, **Yarra Ranges** and **Murrindindi**.
+Currently covers the councils listed in `docs/data/areas.json`: Melbourne's north, east and
+west (see `COUNCILS` in `scripts/config.py`).
 
 
 ## Folder structure
@@ -19,8 +20,8 @@ who-owns-that-road-/
     data/                Small, map-ready files the website loads
       roads_<council>.geojson     roads with name and manager
       boundary_<council>.geojson  council outline
-      parks.geojson               park, reserve and state forest outlines, with manager
-      streets.json                every named street and its suburb, for the search suggestions
+      parks_<council>.geojson     park, reserve and state forest outlines in the council, with manager
+      streets/<letter>.json       every named street and its suburb, for the search suggestions
       areas.json                  which councils are built, data dates and sources
       contacts.json               contact details (edited by hand, checked by a person)
   scripts/               Python that turns raw government data into the files in docs/data
@@ -31,6 +32,7 @@ who-owns-that-road-/
     requirements.txt     Python packages needed
   data/
     raw/                 Downloads, exactly as received. Not committed (large, re-downloadable)
+      councils/<council>/  roads, parks and state forests around one council
     interim/             Scratch working files. Not committed
     review/              Lists of roads a person should check. Committed
   DATA_SOURCES.md        What each dataset is, where it comes from, licence and what's verified
@@ -50,19 +52,48 @@ python -m venv .venv
 .venv\Scripts\activate            (Windows)   or   source .venv/bin/activate   (Mac/Linux)
 pip install -r scripts/requirements.txt
 
-python scripts/01_download.py     about 10 minutes; about 600 MB into data/raw
+python scripts/01_download.py     downloads the councils listed in config.py
 python scripts/02_inspect.py      optional: check field names after a data refresh
-python scripts/03_build.py        about 3 to 4 minutes
+python scripts/03_build.py        builds the map files for the same councils
 ```
 
 Then commit the changed files in `docs/data/` and `data/review/`.
 
+Both scripts take the same options for which councils to work on:
+
+```
+--councils "WYNDHAM,MELTON"    just these (names as in Vicmap's lga_name)
+--all                          every council in Victoria (79; alpine resorts are left out)
+--list                         print the council names and stop
+--refresh                      01_download.py only: download again even if already downloaded
+```
+
+Each council is downloaded into its own folder, and a council that's already there is
+skipped, so if the government server goes down part way through, run the same command
+again and it carries on. A build only rewrites the councils you name; the others keep
+their existing map files.
+
+Rough sizes: one metro council is 10 to 40 MB of raw data and 1 to 4 MB of map files;
+a big rural council can be 100 MB raw and 5 MB of map files. **All of Victoria** is
+roughly several GB raw and an estimated 250 MB of map files [CONFIRM by running it].
+That's too much to commit to this repository on every refresh (see "Publishing all
+of Victoria" below).
+
 ### Adding a council
 
-1. Add its name (as spelt in Vicmap's `lga_name`, e.g. `BANYULE`) to `COUNCILS` in `scripts/config.py`.
-2. Make sure one of the `DOWNLOAD_BBOXES` covers it (or add a box), then re-run all three scripts.
-3. Add its contact details to `docs/data/contacts.json`, checked against the council's own website.
-4. Read `data/review/review_<council>.csv` and the build output before publishing.
+1. Add its name (as spelt in Vicmap's `lga_name`, e.g. `BANYULE`) to `COUNCILS` in
+   `scripts/config.py`, or name it with `--councils`. Run `01_download.py` then `03_build.py`.
+2. Add its contact details to `docs/data/contacts.json`, checked against the council's own
+   website. Until you do, the site says it doesn't have contact details for that council yet.
+3. Read `data/review/review_<council>.csv` and the build output before publishing.
+
+### Publishing all of Victoria
+
+The scripts can build every council, but the map files shouldn't then be committed to git:
+each monthly refresh would add hundreds of MB to the repository history, and GitHub
+recommends keeping a repository under 1 GB. The better set-up is a GitHub Actions workflow
+that downloads and builds the data on GitHub's machines and publishes the site straight to
+GitHub Pages, without committing the map files. Not set up yet.
 
 ## How "who manages this road" is worked out
 

@@ -1,20 +1,30 @@
 """
 Step 1: download the raw data into data/raw/.
 
-    python scripts/01_download.py
+    python scripts/01_download.py                       councils listed in config.py
+    python scripts/01_download.py --councils "WYNDHAM,MELTON"
+    python scripts/01_download.py --all                 every council in Victoria
+    python scripts/01_download.py --list                just print the council names
+
+Add --refresh to download again councils that were already downloaded
+(otherwise they're skipped, so a run that stopped halfway carries on where it
+left off).
 
 Downloads:
-  - Vicmap council (LGA) boundaries for the download box   (Vicmap WFS)
-  - Vicmap road lines for the download box                 (Vicmap WFS)
-  - Parks and conservation reserves for the download box   (Vicmap WFS, PARKRES)
-  - Public land management (state forests) for the box     (Vicmap WFS, PLM25)
-  - DTP Managed Roads, statewide                           (DTP open data, GeoJSON)
+  - Vicmap council (LGA) boundaries for all of Victoria          (Vicmap WFS)
+  - DTP Managed Roads, statewide                                  (DTP open data, GeoJSON)
+  - For each council, inside a box around it:
+      road lines (Vicmap), parks and reserves (PARKRES),
+      public land management for state forests (PLM25)
   - Each dataset's catalogue record (licence, last updated) for attribution
 
-Nothing is changed here; raw files are kept exactly as downloaded.
+Raw files are kept exactly as downloaded:
+  data/raw/vicmap_lga.geojson, data/raw/dtp_managed_roads.geojson, data/raw/sources.json
+  data/raw/councils/<council>/roads.geojson, parks.geojson, plm25.geojson, meta.json
 """
 import json
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
@@ -22,14 +32,28 @@ import requests
 
 import config as C
 
-TIMEOUT = 120
+TIMEOUT = 180
 PAGE_SIZE = 5000
+LGA_PAGE_SIZE = 10      # council outlines are very detailed; big pages time out
+RETRIES = 5             # the government server sometimes returns 502/504 errors
 
 
 def get(url, **params):
-    r = requests.get(url, params=params or None, headers=C.HTTP_HEADERS, timeout=TIMEOUT)
-    r.raise_for_status()
-    return r
+    """GET with retries: waits 15 s, 30 s, 60 s ... between attempts on server errors."""
+    for attempt in range(RETRIES):
+        try:
+            r = requests.get(url, params=params or None, headers=C.HTTP_HEADERS, timeout=TIMEOUT)
+            if r.status_code < 500:
+                r.raise_for_status()
+                return r
+            problem = f"server error {r.status_code}"
+        except (requests.ConnectionError, requests.Timeout) as e:
+            problem = type(e).__name__
+        wait = 15 * 2 ** attempt
+        print(f"    {problem}; trying again in {wait} s ({attempt + 1}/{RETRIES})")
+        time.sleep(wait)
+    sys.exit(f"The server at {url} isn't responding properly. Try again later; "
+             "councils already downloaded are kept.")
 
 
 def check_wfs_layers():
@@ -54,41 +78,22 @@ def check_wfs_layers():
                  "Full list saved to data/raw/vicmap_wfs_layer_names.txt")
 
 
-def download_wfs(layer, out_name):
-    """Download every feature of a WFS layer inside the download boxes, page by page."""
-    features = []
-    for box in C.DOWNLOAD_BBOXES:
-        features += download_box(layer, box)
-    finish(layer, features, out_name)
-
-
-def download_box(layer, box):
-    minx, miny, maxx, maxy = box
+def download_wfs(layer, box=None, page_size=PAGE_SIZE):
+    """Every feature of a WFS layer (inside the box, if given), page by page, without repeats."""
     features, start = [], 0
-    print(f"  box {box}")
     while True:
-        page = get(
-            C.VICMAP_WFS_URL,
-            service="WFS", version="2.0.0", request="GetFeature",
-            typeNames=layer, outputFormat="application/json",
-            srsName="EPSG:4326",
+        params = dict(service="WFS", version="2.0.0", request="GetFeature",
+                      typeNames=layer, outputFormat="application/json", srsName="EPSG:4326",
+                      count=page_size, startIndex=start)
+        if box:
             # GeoServer reads "EPSG:4326" as longitude,latitude order.
-            bbox=f"{minx},{miny},{maxx},{maxy},EPSG:4326",
-            count=PAGE_SIZE, startIndex=start,
-        ).json()
-        batch = page.get("features", [])
+            params["bbox"] = "{},{},{},{},EPSG:4326".format(*box)
+        batch = get(C.VICMAP_WFS_URL, **params).json().get("features", [])
         features += batch
-        print(f"  {layer}: {len(features)} features so far")
-        if len(batch) < PAGE_SIZE:
+        print(f"    {layer}: {len(features)} features so far")
+        if len(batch) < page_size:
             break
-        start += PAGE_SIZE
-    return features
-
-
-def finish(layer, features, out_name):
-    if not features:
-        sys.exit(f"No features returned for {layer}. If the box is right, the "
-                 "server may be reading the bbox as lat,lon. Swap the order to test.")
+        start += page_size
     # Paging without a sort order can repeat a feature across pages; drop repeats.
     seen, unique = set(), []
     for f in features:
@@ -96,19 +101,70 @@ def finish(layer, features, out_name):
         if key not in seen:
             seen.add(key)
             unique.append(f)
-    if len(unique) != len(features):
-        print(f"  removed {len(features) - len(unique)} repeated features")
-    features = unique
-    out = C.RAW_DIR / out_name
-    out.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
-    print(f"  saved {out.relative_to(C.REPO_ROOT)}")
+    return unique
+
+
+def save(features, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    print(f"    saved {path.relative_to(C.REPO_ROOT)} ({len(features)} features)")
+
+
+def download_lgas(refresh):
+    path = C.RAW_DIR / "vicmap_lga.geojson"
+    if path.exists() and not refresh and C.lga_file_is_statewide(path):
+        print("Council boundaries: already downloaded (use --refresh to update)")
+        return json.loads(path.read_text())["features"]
+    print("Downloading council boundaries for all of Victoria (slow: they're very detailed)...")
+    feats = download_wfs(C.VICMAP_LGA_LAYER, page_size=LGA_PAGE_SIZE)
+    if not feats:
+        sys.exit("No council boundaries returned.")
+    save(feats, path)
+    return feats
+
+
+def council_boxes(lga_features):
+    """{COUNCIL NAME: (min lon, min lat, max lon, max lat)} with a small margin."""
+    def walk(coords):
+        if isinstance(coords[0], (int, float)):
+            yield coords
+        else:
+            for c in coords:
+                yield from walk(c)
+    boxes = {}
+    for f in lga_features:
+        name = f["properties"]["lga_name"].upper().strip()
+        pts = list(walk(f["geometry"]["coordinates"]))
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        b = boxes.get(name, (180, 90, -180, -90))
+        boxes[name] = (min(b[0], min(xs)), min(b[1], min(ys)), max(b[2], max(xs)), max(b[3], max(ys)))
+    m = C.BOX_MARGIN_DEG
+    return {k: (round(a - m, 4), round(b - m, 4), round(c + m, 4), round(d + m, 4))
+            for k, (a, b, c, d) in boxes.items()}
+
+
+def download_council(council, box, refresh):
+    folder = C.council_raw_dir(council)
+    meta_path = folder / "meta.json"
+    if meta_path.exists() and not refresh:
+        print(f"  {council}: already downloaded (use --refresh to update)")
+        return
+    print(f"  {council}: box {box}")
+    for layer, name in ((C.VICMAP_ROAD_LAYER, "roads"), (C.VICMAP_PARK_LAYER, "parks"),
+                        (C.VICMAP_PLM_LAYER, "plm25")):
+        save(download_wfs(layer, box), folder / f"{name}.geojson")
+    # Written last: its presence means this council downloaded completely.
+    meta_path.write_text(json.dumps({
+        "council": council, "box": box,
+        "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=2))
 
 
 def ckan_record(api_url, dataset_id):
     return get(api_url, id=dataset_id).json()["result"]
 
 
-def download_dtp_managed_roads(sources):
+def download_dtp_managed_roads(sources, refresh):
+    path = C.RAW_DIR / "dtp_managed_roads.geojson"
     print("Finding DTP Managed Roads GeoJSON via the DTP open data API...")
     rec = ckan_record(C.DTP_CKAN_API, C.DTP_DATASET_ID)
     geo = [r for r in rec["resources"] if "geojson" in (r.get("format") or "").lower()]
@@ -116,11 +172,14 @@ def download_dtp_managed_roads(sources):
         fmts = [(r.get("name"), r.get("format"), r.get("url")) for r in rec["resources"]]
         sys.exit(f"No GeoJSON resource found. Resources are: {fmts}")
     res = geo[0]
+    sources["dtp_managed_roads"] = summarise(rec, res["url"])
+    if path.exists() and not refresh:
+        print("  already downloaded (use --refresh to update)")
+        return
     print(f"  resource: {res.get('name')}  {res['url']}")
     data = get(res["url"]).content
-    (C.RAW_DIR / "dtp_managed_roads.geojson").write_bytes(data)
+    path.write_bytes(data)
     print(f"  saved data/raw/dtp_managed_roads.geojson ({len(data)/1e6:.1f} MB)")
-    sources["dtp_managed_roads"] = summarise(rec, res["url"])
 
 
 def summarise(rec, url):
@@ -151,22 +210,29 @@ def datavic_records(sources):
 
 
 def main():
+    args = C.council_args("Download raw data.").parse_args()
     C.RAW_DIR.mkdir(parents=True, exist_ok=True)
-    sources = {"downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    sources_path = C.RAW_DIR / "sources.json"
+    sources = json.loads(sources_path.read_text()) if sources_path.exists() else {}
+
     check_wfs_layers()
-    print("Downloading council boundaries...")
-    download_wfs(C.VICMAP_LGA_LAYER, "vicmap_lga.geojson")
-    print("Downloading parks and reserves...")
-    download_wfs(C.VICMAP_PARK_LAYER, "parkres.geojson")
-    print("Downloading public land management (state forests)...")
-    download_wfs(C.VICMAP_PLM_LAYER, "plm25.geojson")
-    print("Downloading Vicmap road lines (can take a few minutes)...")
-    download_wfs(C.VICMAP_ROAD_LAYER, "vicmap_roads.geojson")
-    download_dtp_managed_roads(sources)
+    lgas = download_lgas(args.refresh)
+    boxes = council_boxes(lgas)
+    councils = C.pick_councils(args, sorted(boxes))
+    if args.list:
+        print("\n".join(councils))
+        return
+    download_dtp_managed_roads(sources, args.refresh)
     print("Reading licence details from DataVic...")
     datavic_records(sources)
-    (C.RAW_DIR / "sources.json").write_text(json.dumps(sources, indent=2))
-    print("Done. Next: python scripts/02_inspect.py")
+    sources["downloaded_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    sources_path.write_text(json.dumps(sources, indent=2))
+
+    print(f"Downloading roads, parks and state forests for {len(councils)} council(s)...")
+    for i, council in enumerate(councils, 1):
+        print(f"[{i}/{len(councils)}]", end="")
+        download_council(council, boxes[council], args.refresh)
+    print("Done. Next: python scripts/03_build.py (same council options)")
 
 
 if __name__ == "__main__":

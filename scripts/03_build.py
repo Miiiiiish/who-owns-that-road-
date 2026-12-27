@@ -1,7 +1,12 @@
 """
 Step 3: work out who manages each road and write small map-ready files.
 
-    python scripts/03_build.py
+    python scripts/03_build.py                       councils listed in config.py
+    python scripts/03_build.py --councils "WYNDHAM,MELTON"
+    python scripts/03_build.py --all                 every council downloaded
+
+Councils not in this run keep their existing map files; areas.json and the
+street search lists cover every council that has map files.
 
 Method (proportional-length overlap):
   1. Take every Vicmap road segment inside the council boundary.
@@ -20,9 +25,10 @@ Method (proportional-length overlap):
 Outputs (in docs/data/, loaded by the website):
   roads_<council>.geojson     road lines with name + manager
   boundary_<council>.geojson  council outline
-  parks.geojson               park and reserve outlines (with manager)
+  parks_<council>.geojson     park, reserve and state forest outlines in the council (with manager)
   areas.json                  list of councils built, and data dates
-  streets.json                street names + suburbs for the search suggestions
+  streets/<letter>.json       street names + suburbs for the search suggestions,
+                              split by first letter so the site loads only one part
 And in data/review/: review_<council>.csv, roads where the sources disagree.
 """
 import json
@@ -245,8 +251,18 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
               .agg(segments=("metres", "size"), metres=("metres", "sum"),
                    mean_share=("state_share", "mean"), vicmap_ufi=("ufi", lambda s: " ".join(map(str, s))))
               .sort_values("metres", ascending=False).round({"metres": 0, "mean_share": 2}))
-    slug = council.lower().replace(" ", "_")
+    slug = C.slug(council)
     write_geojson(out, C.SITE_DATA_DIR / f"roads_{slug}.geojson")
+    # Park outlines for the map, cut to the council so neighbours don't draw them twice.
+    shown = near_parks[["name", "manager", "geometry"]].copy()
+    shown["geometry"] = shown.geometry.intersection(boundary)
+    shown = shown[~shown.geometry.is_empty]
+    if len(shown):
+        shown = shown.dissolve(by=["name", "manager"], as_index=False)
+        shown["geometry"] = shown.geometry.simplify(10)
+        shown = shown[shown.geometry.geom_type.isin(["Polygon", "MultiPolygon"])]
+    write_geojson(gpd.GeoDataFrame(shown, geometry="geometry", crs=C.METRIC_CRS).to_crs("EPSG:4326"),
+                  C.SITE_DATA_DIR / f"parks_{slug}.geojson")
     b = gpd.GeoDataFrame({"council": [council]},
                          geometry=[boundary.simplify(5)], crs=C.METRIC_CRS).to_crs("EPSG:4326")
     write_geojson(b, C.SITE_DATA_DIR / f"boundary_{slug}.geojson")
@@ -261,33 +277,51 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
     return {"council": council, "slug": slug,
             "roads_file": f"data/roads_{slug}.geojson",
             "boundary_file": f"data/boundary_{slug}.geojson",
+            "parks_file": f"data/parks_{slug}.geojson",
             "segments": counts, "km": km}
 
 
-def write_street_index():
-    """Street list for the search box suggestions: one entry per street name and
+def shard_key(name):
+    """Which street list a name goes in: its first letter, or "0" for anything else."""
+    c = name[:1].lower()
+    return c if "a" <= c <= "z" else "0"
+
+
+def write_street_index(areas):
+    """Street lists for the search box suggestions: one entry per street name and
     suburb, with a point on the longest piece of that street (so picking a
-    suggestion lands on the road itself). Built from the road files just written."""
+    suggestion lands on the road itself). Split by first letter of the street
+    name. Built from the road files of every council in areas."""
     best = {}
-    for council in C.COUNCILS:
-        slug = council.lower().replace(" ", "_")
-        gdf = gpd.read_file(C.SITE_DATA_DIR / f"roads_{slug}.geojson")
+    for area in areas:
+        gdf = gpd.read_file(C.SITE_DATA_DIR / area["roads_file"].split("/", 1)[1])
         gdf = gdf[gdf["name"].fillna("Unnamed road") != "Unnamed road"]
+        if gdf.empty:
+            continue
+        if "suburb" not in gdf.columns:
+            gdf["suburb"] = ""
         lengths = gdf.to_crs(C.METRIC_CRS).length
-        for (name, suburb, geom, length) in zip(gdf["name"], gdf["suburb"].fillna(""),
-                                                gdf.geometry, lengths):
+        for name, suburb, geom, length in zip(gdf["name"], gdf["suburb"].fillna(""),
+                                              gdf.geometry, lengths):
             key = (name, suburb)
             if key not in best or length > best[key][0]:
                 best[key] = (length, geom)
-    streets = []
+    shards = {}
     for (name, suburb), (length, geom) in sorted(best.items()):
         pt = geom.interpolate(0.5, normalized=True)
-        streets.append([name, suburb, round(pt.x, 5), round(pt.y, 5)])
-    path = C.SITE_DATA_DIR / "streets.json"
-    path.write_text(json.dumps({"fields": ["name", "suburb", "lon", "lat"], "streets": streets},
-                               separators=(",", ":"), ensure_ascii=False))
-    print(f"  wrote {path.relative_to(C.REPO_ROOT)} ({len(streets)} streets, "
-          f"{path.stat().st_size/1e6:.2f} MB)")
+        shards.setdefault(shard_key(name), []).append([name, suburb, round(pt.x, 5), round(pt.y, 5)])
+    folder = C.SITE_DATA_DIR / "streets"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.json"):
+        if old.stem not in shards:
+            old.unlink()
+    for key, streets in shards.items():
+        (folder / f"{key}.json").write_text(json.dumps(
+            {"fields": ["name", "suburb", "lon", "lat"], "streets": streets},
+            separators=(",", ":"), ensure_ascii=False))
+    total = sum(len(v) for v in shards.values())
+    size = sum(f.stat().st_size for f in folder.glob("*.json"))
+    print(f"  wrote docs/data/streets/ ({total} streets in {len(shards)} files, {size/1e6:.2f} MB)")
 
 
 def write_geojson(gdf, path):
@@ -302,45 +336,74 @@ def write_geojson(gdf, path):
     print(f"  wrote {path.relative_to(C.REPO_ROOT)} ({path.stat().st_size/1e6:.2f} MB)")
 
 
-def main():
-    print("Loading raw data...")
-    lga = gpd.read_file(C.RAW_DIR / "vicmap_lga.geojson")
-    roads = gpd.read_file(C.RAW_DIR / "vicmap_roads.geojson").to_crs(C.METRIC_CRS)
-    dtp = gpd.read_file(C.RAW_DIR / "dtp_managed_roads.geojson").to_crs(C.METRIC_CRS)
-    sources = json.loads((C.RAW_DIR / "sources.json").read_text())
-
-    # Council codes, e.g. "356" -> "NILLUMBIK". Vicmap uses these as authority codes for councils.
-    lga_codes = dict(zip(lga["lga_code"].astype(str), lga["lga_name"].str.upper().str.strip()))
-    parks = gpd.read_file(C.RAW_DIR / "parkres.geojson").to_crs(C.METRIC_CRS)
+def load_parks(folder):
+    """Parks and reserves (PARKRES) plus DEECA state forests (PLM25) for one council."""
+    parks = gpd.read_file(folder / "parks.geojson")
+    parks = (parks.to_crs(C.METRIC_CRS)[["name", "manager", "geometry"]] if len(parks)
+             else gpd.GeoDataFrame({"name": [], "manager": []}, geometry=[], crs=C.METRIC_CRS))
     parks["geometry"] = parks.geometry.buffer(0)  # repair any invalid polygons
     # State forests (PLM25) aren't in PARKRES. Add the DEECA-managed ones as extra
-    # "parks". PARKRES comes first, so where the two overlap (about 1 km2) the
-    # PARKRES park wins.
-    plm = gpd.read_file(C.RAW_DIR / "plm25.geojson").to_crs(C.METRIC_CRS)
-    sf = plm[(plm[C.PLM_FOREST_FIELD] == C.PLM_FOREST_VALUE) & (plm["mng_spec"] == "DEECA")]
-    sf = gpd.GeoDataFrame({"name": sf["label"].str.strip(), "manager": C.STATE_FOREST_MANAGER},
-                          geometry=sf.geometry.buffer(0), crs=C.METRIC_CRS)
-    print(f"State forest polygons (PLM25, DEECA): {len(sf)} in {sf['name'].nunique()} forests")
-    parks = pd.concat([parks[["name", "manager", "geometry"]], sf], ignore_index=True)
-    areas = [build_council(c, lga, lga_codes, roads, dtp, parks) for c in C.COUNCILS]
+    # "parks". PARKRES comes first, so where the two overlap the PARKRES park wins.
+    plm = gpd.read_file(folder / "plm25.geojson")
+    if len(plm):
+        plm = plm.to_crs(C.METRIC_CRS)
+        sf = plm[(plm[C.PLM_FOREST_FIELD] == C.PLM_FOREST_VALUE) & (plm["mng_spec"] == "DEECA")]
+        sf = gpd.GeoDataFrame({"name": sf["label"].str.strip(), "manager": C.STATE_FOREST_MANAGER},
+                              geometry=sf.geometry.buffer(0), crs=C.METRIC_CRS)
+        print(f"  State forest polygons (PLM25, DEECA): {len(sf)} in {sf['name'].nunique()} forests")
+        parks = pd.concat([parks, sf], ignore_index=True)
+    return gpd.GeoDataFrame(parks, geometry="geometry", crs=C.METRIC_CRS)
 
-    # Park outlines for the map: every park touching a covered council.
-    covered = shapely.union_all([council_polygon(lga, c) for c in C.COUNCILS])
-    shown = parks[parks.intersects(covered)][["name", "manager", "geometry"]].copy()
-    shown = shown.dissolve(by=["name", "manager"], as_index=False)
-    shown["geometry"] = shown.geometry.simplify(10)
-    write_geojson(shown.to_crs("EPSG:4326"), C.SITE_DATA_DIR / "parks.geojson")
+
+def main():
+    args = C.council_args("Build the map files.").parse_args()
+    print("Loading council boundaries and DTP Managed Roads...")
+    lga = gpd.read_file(C.RAW_DIR / "vicmap_lga.geojson")
+    known = sorted(lga["lga_name"].str.upper().str.strip().unique())
+    councils = C.pick_councils(args, known)
+    if args.list:
+        print("\n".join(councils))
+        return
+    dtp = gpd.read_file(C.RAW_DIR / "dtp_managed_roads.geojson").to_crs(C.METRIC_CRS)
+    sources = json.loads((C.RAW_DIR / "sources.json").read_text())
+    # Council codes, e.g. "356" -> "NILLUMBIK". Vicmap uses these as authority codes for councils.
+    lga_codes = dict(zip(lga["lga_code"].astype(str), lga["lga_name"].str.upper().str.strip()))
+
+    built, skipped = [], []
+    for council in councils:
+        folder = C.council_raw_dir(council)
+        if not (folder / "meta.json").exists():
+            skipped.append(council)
+            continue
+        roads = gpd.read_file(folder / "roads.geojson").to_crs(C.METRIC_CRS)
+        area = build_council(council, lga, lga_codes, roads, dtp, load_parks(folder))
+        area["data_downloaded_at"] = json.loads((folder / "meta.json").read_text())["downloaded_at"]
+        built.append(area)
+    if skipped:
+        print(f"\nNOT BUILT (not downloaded yet, run 01_download.py first): {', '.join(skipped)}")
+
+    # areas.json lists every council with map files: this run's plus earlier ones.
+    meta_path = C.SITE_DATA_DIR / "areas.json"
+    old = json.loads(meta_path.read_text())["areas"] if meta_path.exists() else []
+    areas = {a["slug"]: a for a in old}
+    areas.update({a["slug"]: a for a in built})
+    areas = sorted((a for a in areas.values()
+                    if (C.SITE_DATA_DIR / a["roads_file"].split("/", 1)[1]).exists()),
+                   key=lambda a: a["council"])
+    write_street_index(areas)
+    for stale in ("parks.geojson", "streets.json"):   # older single-file versions
+        (C.SITE_DATA_DIR / stale).unlink(missing_ok=True)
+    dates = sorted(a["data_downloaded_at"] for a in areas if a.get("data_downloaded_at"))
     meta = {"built_on": date.today().isoformat(),
-            "data_downloaded_at": sources.get("downloaded_at"),
+            # Oldest download among the councils shown, so the date shown is never too new.
+            "data_downloaded_at": dates[0] if dates else sources.get("downloaded_at"),
             "method": {"buffer_m": C.BUFFER_M, "state_share_threshold": C.STATE_SHARE_THRESHOLD,
-                       "park_share_threshold": C.PARK_SHARE_THRESHOLD},
-            "parks_file": "data/parks.geojson",
+                       "park_share_threshold": C.PARK_SHARE_THRESHOLD, "metric_crs": C.METRIC_CRS},
+            "streets_dir": "data/streets/",
             "sources": {k: v for k, v in sources.items() if isinstance(v, dict)},
             "areas": areas}
-    write_street_index()
-    meta["streets_file"] = "data/streets.json"
-    (C.SITE_DATA_DIR / "areas.json").write_text(json.dumps(meta, indent=2))
-    print("\nwrote docs/data/areas.json. Done.")
+    meta_path.write_text(json.dumps(meta, indent=2))
+    print(f"\nwrote docs/data/areas.json ({len(areas)} councils). Done.")
 
 
 if __name__ == "__main__":

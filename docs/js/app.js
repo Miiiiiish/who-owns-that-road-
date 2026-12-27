@@ -9,7 +9,7 @@
      "Road details" panel, including a problem report with quick-pick
      problems and an optional photo.
 
-  Street suggestions as you type come from our own data (data/streets.json).
+  Street suggestions as you type come from our own data (data/streets/).
   Full addresses use Nominatim (OpenStreetMap). Its usage policy asks for no
   more than one request per second and no search-as-you-type, so Nominatim is
   only asked when the form is submitted or a house number is given.
@@ -73,9 +73,8 @@
       var meta = res[0];
       contacts = res[1];
       showDataDate(meta);
-      // Parks first, so they sit underneath the roads.
-      var parks = meta.parks_file ? getJSON(meta.parks_file).then(addParks) : Promise.resolve();
-      return parks.then(function () { return Promise.all(meta.areas.map(loadArea)); });
+      if (meta.streets_dir) streetsDir = meta.streets_dir;
+      return Promise.all(meta.areas.map(loadArea));
     })
     .then(function () {
       // Keep the order from areas.json (loading finishes in any order).
@@ -96,9 +95,13 @@
                 "Please try again later.</p>");
     });
 
-  // Faint green park, reserve and state forest areas (not tappable: tapping selects roads).
+  // Faint green park, reserve and state forest areas (not tappable: tapping selects
+  // roads). They go in their own layer below the roads, and load with each council's roads.
+  map.createPane("parks").style.zIndex = 350;   // roads and outlines are at 400
+  var parksRenderer = L.canvas({ pane: "parks" });
   function addParks(gj) {
     L.geoJSON(gj, {
+      renderer: parksRenderer, pane: "parks",
       style: { color: "#2e7d32", weight: 1, opacity: 0.4, fillColor: "#4caf50", fillOpacity: 0.12 },
       interactive: false
     }).addTo(map);
@@ -112,15 +115,19 @@
       }).addTo(map);
       areas.push({
         slug: area.slug, order: i, boundary: boundary, boundaryLayer: boundaryLayer,
-        bounds: boundaryLayer.getBounds(), roadsFile: area.roads_file,
+        bounds: boundaryLayer.getBounds(), roadsFile: area.roads_file, parksFile: area.parks_file,
         roadsLayer: null, roadsPromise: null
       });
     });
   }
 
-  // Load one council's roads (once). Returns a promise for the area.
+  // Load one council's roads and park outlines (once). Returns a promise for the area.
+  // Park outlines are only decoration: if they fail to load, the roads still work.
   function ensureRoads(area) {
     if (!area.roadsPromise) {
+      if (area.parksFile) {
+        getJSON(area.parksFile).then(addParks, function (err) { console.error(err); });
+      }
       area.roadsPromise = getJSON(area.roadsFile).then(function (roads) {
         area.roadsLayer = L.geoJSON(roads, {
           renderer: renderer,
@@ -203,7 +210,18 @@
       .join(" ") + " council";
   }
 
+  // A council's contact entry, or a stand-in when we haven't added one yet
+  // (e.g. a council built with --all before its contacts were checked).
+  function councilContact(slug) {
+    return (contacts && contacts.councils[slug]) ||
+      { name: councilName(slug), phone: null, email: null, web: null, missing: true, verified: true };
+  }
+
   function contactHtml(c) {
+    if (c && c.missing) {
+      return "<p class='notice'>We haven't added contact details for " + esc(c.name) + " yet. " +
+        "Search for the council's website to find its phone number and online request form.</p>";
+    }
     if (!c) {
       return "<p class='notice'>We don't have checked contact details for this authority yet.</p>";
     }
@@ -302,8 +320,8 @@
         (pm ? contactHtml(pm) + reportHtml(pm)
             : "<p>We don't have contact details for the manager. Start with " +
               esc(councilName(props._area)) + ", who can tell you who manages it.</p>" +
-              contactHtml(contacts.councils[props._area]) + reportHtml(contacts.councils[props._area])));
-      wireReport(props, pm || contacts.councils[props._area], !pm || props.check === "park_street");
+              contactHtml(councilContact(props._area)) + reportHtml(councilContact(props._area))));
+      wireReport(props, pm || councilContact(props._area), !pm || props.check === "park_street");
       return;
     }
 
@@ -323,15 +341,15 @@
         "<p>" + esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].body : UNKNOWN_TEXT.no_code.body) + "</p>" +
         "<h3>Who to contact</h3><p>Start with " + esc(councilName(props._area)) +
         ". If it isn't theirs, they can usually tell you who manages it.</p>" +
-        contactHtml(contacts.councils[props._area]) +
-        reportHtml(contacts.councils[props._area]));
-      wireReport(props, contacts.councils[props._area], true);
+        contactHtml(councilContact(props._area)) +
+        reportHtml(councilContact(props._area)));
+      wireReport(props, councilContact(props._area), true);
       return;
     }
 
     var isState = props.manager === "state";
     var councilSlug = props.other_council || props._area;  // boundary roads can belong to the neighbour
-    var who = isState ? contacts.state : contacts.councils[councilSlug];
+    var who = isState ? contacts.state : councilContact(councilSlug);
     var whoName = isState ? "Victorian Government (" + contacts.state.name + ")" : councilName(councilSlug);
     var unsure = "";
     if (props.other_council) {
@@ -539,7 +557,9 @@
       } else if (picked.some(function (p) { return p.urgent; })) {
         var tel = function (n) { return "<a href='tel:" + esc(n.replace(/\s/g, "")) + "'>" + esc(n) + "</a>"; };
         var phones;
-        if (isState) {
+        if (!who.phone) {
+          phones = esc(who.name);
+        } else if (isState) {
           phones = tel(who.phone) + " (24 hours)";
         } else if (who.after_hours_phone && who.after_hours_phone !== who.phone) {
           phones = tel(who.phone) + " (business hours) or " + tel(who.after_hours_phone) + " (after hours)";
@@ -582,6 +602,9 @@
       if (sharing && who.email) {
         help = "Your phone will ask which app to use. Choose your email app, then put " +
           esc(who.email) + " in the To line (use Copy email address first).";
+      } else if (who.missing) {
+        help = "Copy the report details, then send them to " + esc(who.name) + " using the contact details " +
+          "on its website.";
       } else if (!who.email) {
         help = "There's no email address for " + (isState || /^City of /.test(who.name) ? "the " : "") + esc(who.name) + ". Copy the details, then use their " +
           "<a href='" + esc(who.web) + "' target='_blank' rel='noopener'>" + (isState ? "online form" : "contact page") + "</a>" +
@@ -745,8 +768,11 @@
   var listEl = document.getElementById("street-list");
   var statusEl = document.getElementById("street-status");
   var MAX_SHOWN = 8;
-  var streets = null;          // [{ name, suburb, lon, lat, words }]
-  var streetsPromise = null;
+  // Street lists are split by the street name's first letter (data/streets/b.json
+  // etc.), so only the part needed for what's typed is downloaded.
+  var streetsDir = "data/streets/";
+  var shardData = {};          // letter -> [{ name, suburb, lon, lat, words }]
+  var shardPromise = {};
   var shown = [];              // streets currently in the list
   var activeIndex = -1;
 
@@ -762,19 +788,29 @@
     return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   }
 
-  function loadStreets() {
-    if (!streetsPromise) {
-      streetsPromise = getJSON("data/streets.json").then(function (d) {
-        streets = d.streets.map(function (r) {
+  function shardKey(token) {
+    var c = token.charAt(0);
+    return c >= "a" && c <= "z" ? c : "0";
+  }
+
+  function loadShard(key) {
+    if (!shardPromise[key]) {
+      shardPromise[key] = getJSON(streetsDir + key + ".json").then(function (d) {
+        shardData[key] = d.streets.map(function (r) {
           return { name: r[0], suburb: r[1], lon: r[2], lat: r[3], words: words(r[0] + " " + r[1]) };
         });
-        if (document.activeElement === input && input.value.trim()) updateList();
       }, function (err) {
-        console.error(err);
-        streetsPromise = null;   // try again next time
+        if (!/ 404$/.test(err.message)) {
+          console.error(err);
+          delete shardPromise[key];   // try again next time
+          return;
+        }
+        shardData[key] = [];          // no streets start with this letter
+      }).then(function () {
+        if (document.activeElement === input && input.value.trim()) updateList();
       });
     }
-    return streetsPromise;
+    return shardPromise[key];
   }
 
   // Split "32 Beaconsfield Rd, Briar Hill" into a house number and search words.
@@ -798,12 +834,14 @@
     activeIndex = -1;
     input.removeAttribute("aria-activedescendant");
     if (q.tokens.join("").length < 3) { closeList(); return; }
+    var first = q.tokens[0], firstFull = ABBR[first];
+    var key = shardKey(first);
+    var streets = shardData[key];
     if (!streets) {
-      loadStreets();
+      loadShard(key);
       showList([], "Loading street names…");
       return;
     }
-    var first = q.tokens[0], firstFull = ABBR[first];
     var hits = [];
     for (var i = 0; i < streets.length && hits.length < 300; i++) {
       if (matches(streets[i], q.tokens)) hits.push(streets[i]);
@@ -878,7 +916,6 @@
     });
   }
 
-  input.addEventListener("focus", loadStreets);
   input.addEventListener("input", updateList);
   input.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { e.preventDefault(); if (listEl.hidden) updateList(); setActive(activeIndex + 1); }

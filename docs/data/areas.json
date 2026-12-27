@@ -1,12 +1,13 @@
 {
-  "built_on": "2026-12-18",
+  "built_on": "2026-12-27",
   "data_downloaded_at": "2026-12-18T05:43:17+00:00",
   "method": {
     "buffer_m": 5,
     "state_share_threshold": 0.7,
-    "park_share_threshold": 0.5
+    "park_share_threshold": 0.5,
+    "metric_crs": "EPSG:7899"
   },
-  "parks_file": "data/parks.geojson",
+  "streets_dir": "data/streets/",
   "sources": {
     "dtp_managed_roads": {
       "title": "DTP Managed Roads",
@@ -51,28 +52,11 @@
   },
   "areas": [
     {
-      "council": "NILLUMBIK",
-      "slug": "nillumbik",
-      "roads_file": "data/roads_nillumbik.geojson",
-      "boundary_file": "data/boundary_nillumbik.geojson",
-      "segments": {
-        "council": 4117,
-        "unknown": 2073,
-        "state": 812,
-        "park": 192
-      },
-      "km": {
-        "council": 784.2,
-        "park": 87.3,
-        "state": 122.7,
-        "unknown": 474.5
-      }
-    },
-    {
       "council": "BANYULE",
       "slug": "banyule",
       "roads_file": "data/roads_banyule.geojson",
       "boundary_file": "data/boundary_banyule.geojson",
+      "parks_file": "data/parks_banyule.geojson",
       "segments": {
         "council": 5387,
         "state": 738,
@@ -84,67 +68,15 @@
         "park": 0.7,
         "state": 76.5,
         "unknown": 23.7
-      }
-    },
-    {
-      "council": "MANNINGHAM",
-      "slug": "manningham",
-      "roads_file": "data/roads_manningham.geojson",
-      "boundary_file": "data/boundary_manningham.geojson",
-      "segments": {
-        "council": 4938,
-        "state": 1056,
-        "unknown": 451,
-        "park": 259
       },
-      "km": {
-        "council": 626.7,
-        "park": 44.2,
-        "state": 126.0,
-        "unknown": 68.1
-      }
-    },
-    {
-      "council": "WHITTLESEA",
-      "slug": "whittlesea",
-      "roads_file": "data/roads_whittlesea.geojson",
-      "boundary_file": "data/boundary_whittlesea.geojson",
-      "segments": {
-        "council": 15618,
-        "unknown": 2227,
-        "state": 1383,
-        "park": 258
-      },
-      "km": {
-        "council": 1547.7,
-        "park": 120.8,
-        "state": 232.8,
-        "unknown": 455.8
-      }
-    },
-    {
-      "council": "DAREBIN",
-      "slug": "darebin",
-      "roads_file": "data/roads_darebin.geojson",
-      "boundary_file": "data/boundary_darebin.geojson",
-      "segments": {
-        "council": 5685,
-        "unknown": 1307,
-        "state": 834,
-        "park": 21
-      },
-      "km": {
-        "council": 559.8,
-        "park": 1.2,
-        "state": 73.8,
-        "unknown": 106.9
-      }
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
     },
     {
       "council": "BOROONDARA",
       "slug": "boroondara",
       "roads_file": "data/roads_boroondara.geojson",
       "boundary_file": "data/boundary_boroondara.geojson",
+      "parks_file": "data/parks_boroondara.geojson",
       "segments": {
         "council": 4803,
         "state": 1210,
@@ -156,13 +88,113 @@
         "park": 1.2,
         "state": 117.4,
         "unknown": 17.0
-      }
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
+    },
+    {
+      "council": "DAREBIN",
+      "slug": "darebin",
+      "roads_file": "data/roads_darebin.geojson",
+      "boundary_file": "data/boundary_darebin.geojson",
+      "parks_file": "data/parks_darebin.geojson",
+      "segments": {
+        "council": 5685,
+        "unknown": 1307,
+        "state": 834,
+        "park": 21
+      },
+      "km": {
+        "council": 559.8,
+        "park": 1.2,
+        "state": 73.8,
+        "unknown": 106.9
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
+    },
+    {
+      "council": "MANNINGHAM",
+      "slug": "manningham",
+      "roads_file": "data/roads_manningham.geojson",
+      "boundary_file": "data/boundary_manningham.geojson",
+      "parks_file": "data/parks_manningham.geojson",
+      "segments": {
+        "council": 4938,
+        "state": 1056,
+        "unknown": 451,
+        "park": 259
+      },
+      "km": {
+        "council": 626.7,
+        "park": 44.2,
+        "state": 126.0,
+        "unknown": 68.1
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
+    },
+    {
+      "council": "MAROONDAH",
+      "slug": "maroondah",
+      "roads_file": "data/roads_maroondah.geojson",
+      "boundary_file": "data/boundary_maroondah.geojson",
+      "parks_file": "data/parks_maroondah.geojson",
+      "segments": {
+        "council": 4438,
+        "state": 964,
+        "unknown": 220
+      },
+      "km": {
+        "council": 514.4,
+        "state": 104.0,
+        "unknown": 19.0
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
+    },
+    {
+      "council": "MURRINDINDI",
+      "slug": "murrindindi",
+      "roads_file": "data/roads_murrindindi.geojson",
+      "boundary_file": "data/boundary_murrindindi.geojson",
+      "parks_file": "data/parks_murrindindi.geojson",
+      "segments": {
+        "unknown": 7089,
+        "council": 3339,
+        "park": 2593,
+        "state": 1061
+      },
+      "km": {
+        "council": 1061.2,
+        "park": 2290.3,
+        "state": 341.7,
+        "unknown": 2880.6
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
+    },
+    {
+      "council": "NILLUMBIK",
+      "slug": "nillumbik",
+      "roads_file": "data/roads_nillumbik.geojson",
+      "boundary_file": "data/boundary_nillumbik.geojson",
+      "parks_file": "data/parks_nillumbik.geojson",
+      "segments": {
+        "council": 4117,
+        "unknown": 2073,
+        "state": 812,
+        "park": 192
+      },
+      "km": {
+        "council": 784.5,
+        "park": 87.3,
+        "state": 122.7,
+        "unknown": 474.5
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
     },
     {
       "council": "WHITEHORSE",
       "slug": "whitehorse",
       "roads_file": "data/roads_whitehorse.geojson",
       "boundary_file": "data/boundary_whitehorse.geojson",
+      "parks_file": "data/parks_whitehorse.geojson",
       "segments": {
         "council": 5511,
         "state": 1435,
@@ -174,29 +206,35 @@
         "park": 1.1,
         "state": 141.8,
         "unknown": 22.0
-      }
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
     },
     {
-      "council": "MAROONDAH",
-      "slug": "maroondah",
-      "roads_file": "data/roads_maroondah.geojson",
-      "boundary_file": "data/boundary_maroondah.geojson",
+      "council": "WHITTLESEA",
+      "slug": "whittlesea",
+      "roads_file": "data/roads_whittlesea.geojson",
+      "boundary_file": "data/boundary_whittlesea.geojson",
+      "parks_file": "data/parks_whittlesea.geojson",
       "segments": {
-        "council": 4438,
-        "state": 964,
-        "unknown": 220
+        "council": 15618,
+        "unknown": 2227,
+        "state": 1383,
+        "park": 258
       },
       "km": {
-        "council": 514.3,
-        "state": 104.0,
-        "unknown": 19.0
-      }
+        "council": 1547.4,
+        "park": 120.8,
+        "state": 232.7,
+        "unknown": 455.8
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
     },
     {
       "council": "YARRA",
       "slug": "yarra",
       "roads_file": "data/roads_yarra.geojson",
       "boundary_file": "data/boundary_yarra.geojson",
+      "parks_file": "data/parks_yarra.geojson",
       "segments": {
         "council": 3015,
         "state": 807,
@@ -208,44 +246,28 @@
         "park": 3.2,
         "state": 60.3,
         "unknown": 7.0
-      }
+      },
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
     },
     {
       "council": "YARRA RANGES",
       "slug": "yarra_ranges",
       "roads_file": "data/roads_yarra_ranges.geojson",
       "boundary_file": "data/boundary_yarra_ranges.geojson",
+      "parks_file": "data/parks_yarra_ranges.geojson",
       "segments": {
         "council": 9405,
-        "unknown": 4474,
-        "park": 2916,
+        "unknown": 4473,
+        "park": 2917,
         "state": 2251
       },
       "km": {
-        "council": 1759.4,
-        "park": 1838.7,
-        "state": 549.6,
+        "council": 1759.6,
+        "park": 1839.1,
+        "state": 549.7,
         "unknown": 1221.3
-      }
-    },
-    {
-      "council": "MURRINDINDI",
-      "slug": "murrindindi",
-      "roads_file": "data/roads_murrindindi.geojson",
-      "boundary_file": "data/boundary_murrindindi.geojson",
-      "segments": {
-        "unknown": 7090,
-        "council": 3339,
-        "park": 2592,
-        "state": 1061
       },
-      "km": {
-        "council": 1061.1,
-        "park": 2290.0,
-        "state": 341.7,
-        "unknown": 2880.5
-      }
+      "data_downloaded_at": "2026-12-18T05:43:17+00:00"
     }
-  ],
-  "streets_file": "data/streets.json"
+  ]
 }
