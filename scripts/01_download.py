@@ -38,16 +38,19 @@ LGA_PAGE_SIZE = 10      # council outlines are very detailed; big pages time out
 RETRIES = 5             # the government server sometimes returns 502/504 errors
 
 
-def get(url, **params):
-    """GET with retries: waits 15 s, 30 s, 60 s ... between attempts on server errors."""
+def get(url, as_json=False, **params):
+    """GET with retries: waits 15 s, 30 s, 60 s ... between attempts when the server
+    errors, times out, cuts a reply short or sends back something that isn't JSON."""
     for attempt in range(RETRIES):
         try:
             r = requests.get(url, params=params or None, headers=C.HTTP_HEADERS, timeout=TIMEOUT)
             if r.status_code < 500:
                 r.raise_for_status()
-                return r
+                return r.json() if as_json else r
             problem = f"server error {r.status_code}"
-        except (requests.ConnectionError, requests.Timeout) as e:
+        except (requests.ConnectionError, requests.Timeout,
+                requests.exceptions.ChunkedEncodingError, ValueError) as e:
+            # ValueError covers a reply that was cut off or isn't valid JSON.
             problem = type(e).__name__
         wait = 15 * 2 ** attempt
         print(f"    {problem}; trying again in {wait} s ({attempt + 1}/{RETRIES})")
@@ -88,7 +91,7 @@ def download_wfs(layer, box=None, page_size=PAGE_SIZE):
         if box:
             # GeoServer reads "EPSG:4326" as longitude,latitude order.
             params["bbox"] = "{},{},{},{},EPSG:4326".format(*box)
-        batch = get(C.VICMAP_WFS_URL, **params).json().get("features", [])
+        batch = get(C.VICMAP_WFS_URL, as_json=True, **params).get("features", [])
         features += batch
         print(f"    {layer}: {len(features)} features so far")
         if len(batch) < page_size:
@@ -160,7 +163,7 @@ def download_council(council, box, refresh):
 
 
 def ckan_record(api_url, dataset_id):
-    return get(api_url, id=dataset_id).json()["result"]
+    return get(api_url, as_json=True, id=dataset_id)["result"]
 
 
 def download_dtp_managed_roads(sources, refresh):
