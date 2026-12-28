@@ -245,7 +245,7 @@
   }
 
   function coffeeLink() {
-    return "<a href='" + esc(COFFEE_URL) + "' target='_blank' rel='noopener'>Buy me a coffee</a>";
+    return "<a href='" + esc(COFFEE_URL) + "' target='_blank' rel='noopener'><span class='coffee-icon' aria-hidden='true'>☕</span> Buy me a coffee</a>";
   }
 
   // A finished road answer, with the coffee link at the very end so it never gets

@@ -119,6 +119,9 @@ a { color: #0b5cad; }
 
 .result .coffee { margin: 1.25rem 0 0; padding-top: .75rem; border-top: 1px solid #dde3ea; }
 
+/* inline-block stops the link underline running under the emoji */
+.coffee-icon { display: inline-block; font-size: 1.25em; }
+
 .site-footer { border-top: 1px solid #ddd; padding-bottom: 2rem; font-size: .95rem; }
 .site-footer h2 { font-size: 1.1rem; margin: 1.25rem 0 .25rem; }
 .small { color: var(--muted); font-size: .9rem; }
