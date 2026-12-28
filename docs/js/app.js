@@ -26,7 +26,7 @@
 
   // Tip page address, e.g. "https://ko-fi.com/yourname". While this is empty, the
   // coffee links stay hidden everywhere. Set it back to "" to turn them off.
-  var COFFEE_URL = "";
+  var COFFEE_URL = "https://ko-fi.com/dexgreen";
 
   var areas = [];      // [{ slug, boundary (GeoJSON), bounds, roadsLayer (null until loaded) }]
   var contacts = null;
