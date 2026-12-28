@@ -101,10 +101,18 @@ website, add them to that file and merge to `main`. The site updates in a couple
    - Vicmap names a non-council organisation (e.g. code 195, cemetery roads); or
    - the council's roads are well coded in Vicmap (Nillumbik) and the road has no code
      (mostly park and reservoir tracks, private roads, new estates); or
-   - the council's roads aren't coded (all councils except Nillumbik) and Vicmap's road class
+   - the council's roads aren't coded (most councils) and Vicmap's road class
      says it's a track (class 7/9, or an unsealed class 6). Sealed, unnamed class 6 roads are
      mostly suburban laneways and are shown as "lane: probably council". Tested on Nillumbik: about 2% of council
      road length is wrongly caught by this rule, and some private roads are missed.
+   Named, unsealed class 6 roads ("Smith Road", but not "Smith Track", numbered roads like
+   "Road 48", or anything in the Western Treatment Plant) are shown as "probably the
+   council, check with them". They still count as "unknown" in the totals, with their length in
+   `likely_council_km` in `areas.json`. In the three rural councils with enough codes to test, the
+   council was recorded as manager for about 79% (Southern Grampians), 75% (Ararat) and 59% (East
+   Gippsland) of their length, so expect some to be wrong. To turn the label off, set
+   `LIKELY_MAX_AUTH_COVERAGE = 0` in `scripts/config.py` and rebuild. A road Vicmap codes to the
+   council is always shown as the council's.
 4. **Park roads**: a road that isn't a state road or a Vicmap-coded council road, and lies at
    least 50% inside a park or reserve (PARKRES) or a DEECA state forest (PLM25), is shown as a park
    road with the park or forest's name and manager (Parks Victoria, DEECA, Melbourne Water, etc.). Sealed, named streets caught this way are

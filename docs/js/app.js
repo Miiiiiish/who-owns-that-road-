@@ -45,9 +45,12 @@
   // Canvas renderer with a generous tap tolerance, so thin lines are easy to hit on a phone.
   var renderer = L.canvas({ tolerance: 10 });
 
+  // "unknown" roads that are probably the council's (the reasons come from scripts/03_build.py).
+  var PROBABLY_COUNCIL = { lane: true, likely: true };
+
   function styleFor(feature) {
     var m = feature.properties.manager;
-    if (feature.properties.why === "lane") {   // probably council: dashed orange
+    if (PROBABLY_COUNCIL[feature.properties.why]) {   // dashed orange
       return { color: COLOURS.council, weight: 2, opacity: 0.9, dashArray: "4 4" };
     }
     return { color: COLOURS[m] || "#888", weight: WEIGHTS[m] || 3, opacity: 0.9,
@@ -310,6 +313,12 @@
         "usually in parks, reserves, state forests or private land, and are often managed by Parks Victoria, " +
         "DEECA, Melbourne Water or a private owner rather than the council."
     },
+    likely: {
+      title: "probably the council, check with them",
+      body: "This is a named, unsealed road. Roads like this are often looked after by the council, but the " +
+        "public map data doesn't say who manages this one, so this is our best guess. Some are private roads, " +
+        "or are managed by Parks Victoria, DEECA or a water authority."
+    },
     lane: {
       title: "probably the council (lane or minor road)",
       body: "Government map data lists this as an unnamed lane or minor road. In built-up areas many lanes are " +
@@ -370,7 +379,8 @@
 
     if (props.manager === "unknown") {
       setResult(head +
-        "<p class='manager unknown'>Managed by: " + esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].title
+        "<p class='manager " + (PROBABLY_COUNCIL[props.why] ? "likely" : "unknown") + "'>Managed by: " +
+        esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].title
           : "not on the public road lists we use") + "</p>" +
         "<p>" + esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].body : UNKNOWN_TEXT.no_code.body) + "</p>" +
         "<h3>Who to contact</h3><p>Start with " + esc(councilName(props._area)) +

@@ -17,7 +17,8 @@ Method (proportional-length overlap):
      in): flag disagreements, spot neighbouring-council boundary roads, and
      mark roads on no public list as "unknown" instead of guessing "council".
      Where a council's roads aren't coded, tracks and unsealed/unnamed minor
-     roads are marked "unknown" using Vicmap's road class.
+     roads are marked "unknown" using Vicmap's road class. Named, unsealed minor
+     roads are "unknown" too, but labelled "probably the council" (why = likely).
   6. Roads mostly inside a park or reserve (PARKRES) or a state forest (PLM25)
      that aren't state or Vicmap-coded council roads -> "park", with the park
      or forest and its land manager.
@@ -135,6 +136,8 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
     #        non-state roads with no code -> unknown, why = no_code
     #        Otherwise (Banyule, Manningham as at Dec 2026): use the road class:
     #        tracks and unsealed/unnamed minor roads -> unknown, why = track
+    #        named, unsealed minor roads             -> unknown, why = likely
+    #        A road coded to this council is always the council's.
     share = r["state_share"]
     r["check"] = ""
     r.loc[(share > 0.2) & (share < 0.8), "check"] = "borderline"
@@ -167,10 +170,20 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
         # Sealed, unnamed minor roads are mostly suburban laneways: often the
         # council's, sometimes private rights of way. Labelled separately.
         lane = cls.isin(C.MINOR_CLASS_CODES) & sealed & unnamed
-        free = (r["manager"] == "council") & (r["other_council"] == "")
+        # Named, unsealed minor roads: often the council's (see config.py). Where a fair
+        # few roads are coded but this one isn't, we can't say either way.
+        likely = (cls.isin(C.MINOR_CLASS_CODES) & ~sealed & ~unnamed &
+                  ~r["road_type"].fillna("").str.upper().isin(C.TRACK_NAME_TYPES) &
+                  ~r[first_present(r, C.ROAD_NAME_FIELDS, "")].fillna("").str.contains(C.LIKELY_SKIP_NAMES) &
+                  ~r["left_locality"].fillna("").str.upper().isin(C.LIKELY_SKIP_LOCALITIES))
+        likely_why = "likely" if coverage < C.LIKELY_MAX_AUTH_COVERAGE else "no_code"
+        free = ((r["manager"] == "council") & (r["other_council"] == "") &
+                ~(code == own).fillna(False).astype(bool))
         r.loc[free & track, ["manager", "why"]] = ["unknown", "track"]
+        r.loc[free & likely, "why"] = likely_why
         r.loc[free & lane & ~track, ["manager", "why"]] = ["unknown", "lane"]
-        print(f"  -> too sparse: used road class instead; {(free & track).sum()} track and "
+        print(f"  -> too sparse: used road class instead; {(free & track & ~likely).sum()} track, "
+              f"{(free & likely).sum()} named unsealed ('{likely_why}') and "
               f"{(free & lane & ~track).sum()} lane segments marked 'unknown'")
     # (d) Freeways (Vicmap class 0) are never council roads. One that isn't on
     #     DTP's list is a new section or a toll road: label it, send people to DTP.
@@ -281,12 +294,13 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
 
     counts = out["manager"].value_counts().to_dict()
     km = (r.length.groupby(r["manager"]).sum() / 1000).round(1).to_dict()
-    print(f"  Segments: {counts}   Length km: {km}")
+    likely_km = round(float(r.length[r["why"] == "likely"].sum()) / 1000, 1)
+    print(f"  Segments: {counts}   Length km: {km}   (unknown includes {likely_km} km probably council)")
     return {"council": council, "slug": slug,
             "roads_file": f"data/roads_{slug}.geojson",
             "boundary_file": f"data/boundary_{slug}.geojson",
             "parks_file": f"data/parks_{slug}.geojson",
-            "segments": counts, "km": km}
+            "segments": counts, "km": km, "likely_council_km": likely_km}
 
 
 def shard_key(name):
