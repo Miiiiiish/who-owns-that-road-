@@ -802,7 +802,7 @@
     // The phone's Share menu, where there is one. Computers get the copy button only.
     var canShare = IS_TOUCH && !!navigator.share;
     box.innerHTML = "<div class='share-buttons'>" +
-      (canShare ? "<button type='button' class='button secondary' id='share-road'>Share this road</button>" : "") +
+      (canShare ? "<button type='button' class='button secondary' id='share-road'>Share this answer</button>" : "") +
       "<button type='button' class='button secondary' id='copy-road'>Copy answer and link</button></div>" +
       "<p id='share-status' class='small' aria-live='polite'></p>";
     managerEl.after(box);
@@ -828,6 +828,41 @@
       });
     });
   }
+
+  // "Share this site": always the home page, whatever road is selected.
+  (function () {
+    var SITE_URL = "https://whoownsthatroad.com.au/";
+    var el = function (id) { return document.getElementById(id); };
+    var status = el("site-share-status"), top = el("share-top"), share = el("site-share"), copy = el("site-copy");
+    var canShare = IS_TOUCH && !!navigator.share;
+
+    function openShareMenu() {
+      navigator.share({
+        title: "Who Owns That Road?",
+        text: "Find out who manages a road in Victoria and who to contact about problems like potholes.",
+        url: SITE_URL
+      }).catch(function (err) {
+        if (err.name === "AbortError") return;
+        status.textContent = "Couldn't open the Share menu. Try one of the other buttons.";
+        showSection();
+      });
+    }
+    function showSection() {
+      el("share-site").scrollIntoView();
+      el("share-site").focus({ preventScroll: true });
+    }
+
+    // The button at the top opens the phone's Share menu, or on a computer goes to the buttons below.
+    top.hidden = false;
+    top.addEventListener("click", canShare ? openShareMenu : showSection);
+    share.hidden = !canShare;
+    share.addEventListener("click", openShareMenu);
+    copy.hidden = false;
+    copy.addEventListener("click", function () {
+      copyText(SITE_URL).then(function () { status.textContent = "Link copied."; },
+        function () { status.textContent = "Couldn't copy automatically. The address is " + SITE_URL; });
+    });
+  })();
 
   // If the page was opened with a road link, show that road.
   function openRoadLink() {
