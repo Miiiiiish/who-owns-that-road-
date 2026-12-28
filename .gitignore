@@ -8,5 +8,5 @@ __pycache__/
 .venv/
 venv/
 
-# Trial council pages made by scripts/05_council_pages.py. Not published yet.
+# Council pages: made by scripts/05_council_pages.py each time the site is published.
 docs/councils/

@@ -70,7 +70,7 @@ https://www.vic.gov.au/local-government-contacts-and-information. It gives each 
 Its phone numbers match 18 of the 19 councils added earlier (Hobsons Bay differs), and its emails match except Murrindindi.
 
 After-hours arrangements and contact page links came from web searches of each council's own website. The pages
-weren't opened directly, so all 60 are `verified: false` until a person checks them. Points to check:
+weren't opened directly. The site credits both sources and shows the month collected. Re-check every 6 months. Points to check:
 
 - Council website used instead of the spreadsheet's number (spreadsheet number in brackets): Moyne (03 5568 0555),
   Strathbogie (03 5795 0000), Towong (02 6071 5100), Indigo (03 5728 8000).
@@ -87,14 +87,13 @@ weren't opened directly, so all 60 are `verified: false` until a person checks t
 
 Earlier entries:
 
-Entered from search results of the official sites. **Not yet checked by a person on the live pages**,
-so `verified` is `false` and the site shows a warning.
+Entered from search results of the official sites. Not opened directly unless noted.
 
 - Nillumbik Shire Council: 03 9433 3111, nillumbik@nillumbik.vic.gov.au. Check at https://www.nillumbik.vic.gov.au/Contact-us
 - Nillumbik after hours: 03 9433 3334. Same source and status.
 - Banyule City Council: 03 9490 4222, enquiries@banyule.vic.gov.au. Check at https://www.banyule.vic.gov.au/Contact-us
 - Manningham Council: 03 9840 9333, manningham@manningham.vic.gov.au. Check at https://www.manningham.vic.gov.au/contact-us
-Confirmed by hand on 18 Dec 2026 (`verified: true` in contacts.json):
+Confirmed by hand on 18 Dec 2026:
 - City of Whittlesea: 03 9217 2170, info@whittlesea.vic.gov.au. After hours: same number, after-hours team handles urgent matters.
 - Darebin City Council: 03 8470 8888, mailbox@darebin.vic.gov.au. After hours: 03 8470 8889 (separate urgent line).
 - City of Boroondara: 03 9278 4444, also 24/7 for emergencies. **No email listed.**

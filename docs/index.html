@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#16386f">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v=... makes browsers fetch the new file after an update. Change it whenever app.js or style.css changes. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-28i">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-28j">
 </head>
 <body>
   <a class="skip-link" href="#result">Skip to result</a>
@@ -34,6 +34,8 @@
       <details class="coverage">
         <summary>Covers <span id="coverage-count">these</span> Victorian councils</summary>
         <p id="coverage-list">loading…</p>
+        <!-- councils/ is made by scripts/05_council_pages.py when the site is published -->
+        <p><a href="councils/">Who manages roads in each council area</a></p>
       </details>
     </div>
   </header>
@@ -130,9 +132,9 @@
       <!-- Shown by js/app.js once GOATCOUNTER_CODE is set there -->
       <li id="counter-note" hidden>Visitor counts: we use <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> to count
         visits, without cookies. It keeps totals only, such as visits per hour, the site people came from, browser,
-        screen size and rough location (worked out from your IP address, which isn't stored). The addresses you search
+        screen size, rough location (worked out from your IP address, which isn't stored) and which council page was opened. The addresses you search
         and the roads you look at are not sent to it.</li>
-      <li>Contact details: from Local Government Victoria's council contacts list and each authority's own website. Any we haven't checked by hand yet are marked.</li>
+      <li>Contact details: collected from council and other authority websites, and Local Government Victoria's council contacts list.</li>
     </ul>
     <p id="data-date" class="small"></p>
     <p class="small">State-managed roads are worked out by matching DTP Managed Roads against Vicmap road lines,
@@ -140,6 +142,6 @@
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/app.js?v=2026-12-28i"></script>
+  <script src="js/app.js?v=2026-12-28j"></script>
 </body>
 </html>

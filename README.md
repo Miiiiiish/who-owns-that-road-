@@ -14,7 +14,7 @@ Melbourne (`COUNCILS` in `scripts/config.py`), for working on the site on your o
 who-owns-that-road-/
   docs/                  The website. GitHub Pages publishes this folder as-is.
     index.html           The page
-    sitemap.xml          List of pages for search engines (add any new page here)
+    sitemap.xml          List of pages for search engines (rewritten when the site is published)
     robots.txt           Tells search engines they may read the site, and where the sitemap is
     css/style.css        Look and layout
     img/share-preview.png  Picture shown when a link is shared on Facebook, Messenger, etc.
@@ -29,14 +29,14 @@ who-owns-that-road-/
       streets/<xx>.json           every named street and its suburb, for the search suggestions,
                                   split by the first two letters of the street name
       areas.json                  which councils are built, data dates and sources
-      contacts.json               contact details (edited by hand, checked by a person)
+      contacts.json               contact details (edited by hand)
   scripts/               Python that turns raw government data into the files in docs/data
     config.py            All settings in one place (layer names, field names, method dials)
     01_download.py       Downloads raw data into data/raw (roads, council, park and state forest boundaries, DTP roads)
     02_inspect.py        Prints the field names and values in the raw data
     03_build.py          Works out who manages each road, writes docs/data and data/review
     04_check.py          Checks the built files; stops a bad build being published
-    05_council_pages.py  Trial: makes a "Who manages roads in ...?" page for a council. Not published
+    05_council_pages.py  Makes a "Who manages roads in ...?" page for each council, and the sitemap
     requirements.txt     Python packages needed
   .github/workflows/
     publish.yml          Builds all of Victoria each month and publishes the site
@@ -95,6 +95,17 @@ East Gippsland, is about 3 MB.
 Every council is on the map, but only those in `docs/data/contacts.json` have contact details.
 For the rest, the site says it doesn't have them yet. Check details against the council's own
 website, add them to that file and merge to `main`. The site updates in a couple of minutes.
+
+Re-check the contacts every 6 months against Local Government Victoria's list and the council
+websites, then change `collected` at the top of the file. That date is shown with every contact.
+
+### Council pages
+
+`python scripts/05_council_pages.py` makes a page for each council in `docs/councils/`, so people can find
+the site through Google. The publish workflow runs it every time, using the latest map data and contacts.
+The rules for which roads are listed are the dials at the top of the script. To turn the pages off,
+remove the "Make the council pages and sitemap" step from `publish.yml`, the link to `councils/`
+in `docs/index.html`, and run the workflow.
 
 ## How "who manages this road" is worked out
 
