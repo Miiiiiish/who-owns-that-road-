@@ -15,7 +15,7 @@ on:
   schedule:
     - cron: "17 14 2-4 * *"      # 14:17 UTC = overnight in Melbourne
   push:
-    branches: [main, claude/friendly-darwin-nau1iv]   # TEMPORARY TRIAL
+    branches: [main]
     paths: ["docs/**", ".github/workflows/publish.yml"]
   workflow_dispatch:
     inputs:
@@ -62,7 +62,6 @@ jobs:
               build=false; publish=false
             fi
           fi
-          if [ "$GITHUB_REF" != refs/heads/main ]; then build=true; publish=false; fi   # TEMPORARY TRIAL
           printf 'build=%s\npublish=%s\nmonth=%s\n' "$build" "$publish" "$month" | tee -a "$GITHUB_OUTPUT"
 
   build:

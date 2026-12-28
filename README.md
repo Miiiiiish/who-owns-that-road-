@@ -79,7 +79,11 @@ skipped, so if the government server goes down part way through, run the same co
 again and it carries on. A build only rewrites the councils you name; the others keep
 their existing map files.
 
-@@SIZES@@
+Measured in December 2026, **all of Victoria** is about 5 GB of downloads and 290 MB of map files.
+The download takes about 20 minutes when the server is healthy, and the build about ten
+minutes on four processor cores. Visitors never load all of it: about 140 KB (compressed) to
+open the page, then the councils they zoom in on. Most are well under 1 MB compressed; the biggest,
+East Gippsland, is about 3 MB.
 
 ### Adding a council's contact details
 
