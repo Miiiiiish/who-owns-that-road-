@@ -99,7 +99,7 @@
     .then(function () {
       document.getElementById("coverage-count").textContent = areas.length;
       document.getElementById("coverage-list").textContent =
-        areas.map(function (a) { return councilName(a.slug); }).join(", ");
+        areas.map(function (a) { return councilName(a.slug); }).join(", ") + ".";
       var b = L.latLngBounds([]);
       areas.forEach(function (a) { b.extend(a.bounds); });
       // No animation, so the zoom check below sees the final zoom level.
@@ -296,10 +296,10 @@
   }
 
   // A council's contact entry, or a stand-in when we haven't added one yet
-  // (e.g. a council built with --all before its contacts were checked).
+  // (e.g. a council built with --all before its contacts were added).
   function councilContact(slug) {
     return (contacts && contacts.councils[slug]) ||
-      { name: councilName(slug), phone: null, email: null, web: null, missing: true, verified: true };
+      { name: councilName(slug), phone: null, email: null, web: null, missing: true };
   }
 
   function contactHtml(c) {
@@ -308,7 +308,7 @@
         "Search for the council's website to find its phone number and online request form.</p>";
     }
     if (!c) {
-      return "<p class='notice'>We don't have checked contact details for this authority yet.</p>";
+      return "<p class='notice'>We don't have contact details for this authority yet.</p>";
     }
     var rows = "";
     if (c.phone) {
@@ -329,10 +329,10 @@
       rows += "<dt>Online</dt><dd><a href='" + esc(c.web) + "' target='_blank' rel='noopener'>" +
         esc(c.web_label || c.web) + "</a></dd>";
     }
-    var warn = c.verified ? "" :
-      "<p class='notice'>These contact details haven't been checked yet. Please confirm them on the " +
-      "<a href='" + esc(c.source_url) + "' target='_blank' rel='noopener'>authority's website</a>.</p>";
-    return "<dl>" + rows + "</dl>" + warn;
+    var isCouncil = Object.keys(contacts.councils).some(function (k) { return contacts.councils[k] === c; });
+    return "<dl>" + rows + "</dl><p class='small'>Contact details collected from " +
+      (isCouncil ? "council websites and Local Government Victoria" : "the authority's website") +
+      ", " + esc(contacts.collected) + ".</p>";
   }
 
   // Park manager names from the PARKRES data, in plain words.
@@ -861,8 +861,15 @@
     });
   })();
 
-  // If the page was opened with a road link, show that road.
+  // If the page was opened with a road link, show that road. "#search=main road eltham"
+  // (used by the council pages) fills in the search box and lists the matching streets.
   function openRoadLink() {
+    if (location.hash.indexOf("#search=") === 0) {
+      try { input.value = decodeURIComponent(location.hash.slice(8)); } catch (e) { return; }
+      input.focus();
+      updateList();
+      return;
+    }
     var m = /^#road=(-?\d{1,2}(?:\.\d+)?),(\d{1,3}(?:\.\d+)?)$/.exec(location.hash.replace(/%2C/i, ","));
     if (!m || +m[1] < -90 || +m[2] > 180) return;
     handlePoint(L.latLng(+m[1], +m[2]), {

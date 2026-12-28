@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Council pages: made by scripts/05_council_pages.py each time the site is published.
+docs/councils/
