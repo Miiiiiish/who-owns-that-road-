@@ -78,8 +78,9 @@ weren't opened directly, so all 60 are `verified: false` until a person checks t
 - After hours left blank because none was confirmed: Alpine, Bass Coast, Greater Bendigo, Greater Shepparton, Queenscliffe.
 - After hours left blank because the council's own pages disagree: Gannawarra (0409 022 920 or the main number),
   Hindmarsh roads (0467 150 141 or 0428 322 835).
-- Separate after-hours numbers to double-check: Hepburn, Pyrenees, Swan Hill, Wangaratta (other pages give the main
-  number), Yarriambiack.
+- Separate after-hours numbers found but not shown, because a wrong one is worse than none (add once a person confirms
+  them): Hepburn 0419 583 573, Pyrenees 1300 797 363, Swan Hill 03 5032 0322, Wangaratta 03 5722 8102 (other pages
+  give the main number), Yarriambiack 0427 511 550.
 - Port Phillip: the spreadsheet says it has no general email. Boroondara: the spreadsheet lists
   boroondara@boroondara.vic.gov.au (not added, because that entry was confirmed by hand without an email).
 - Melton and Maribyrnong: emails added from the spreadsheet.
