@@ -209,6 +209,9 @@
               currentPoint = { latlng: e.latlng, source: "map" };
               selectRoad(layer);
               keepInView(e.latlng);
+              // On a phone the answer is below the map, often off the screen. Scroll only as
+              // far as needed to show the name and manager, so the map stays in view.
+              if (!isSideBySide()) resultEl.querySelector(".manager").scrollIntoView({ block: "nearest" });
             });
           }
         }).addTo(map);
@@ -1335,7 +1338,22 @@
     }
     selectRoad(hit.layer, opts.exact ? opts.intro : opts.intro +
       "<p class='small'>Nearest road to that " + opts.what + ". If it's not the road you meant, tap the right one on the map.</p>");
-    resultEl.focus();
+    showAnswer();
+  }
+
+  // Is the answer beside the map (computers) rather than below it (phones)?
+  // Must match the min-width in style.css that puts them side by side.
+  function isSideBySide() {
+    return window.matchMedia("(min-width: 900px)").matches;
+  }
+
+  // Move to the answer after a shared link, search or "Use my location".
+  // On its own, focus() centres the panel on the screen. On a phone the panel is taller
+  // than the screen, so its middle was shown and the road name was off the top.
+  function showAnswer() {
+    if (isSideBySide()) { resultEl.focus(); return; }
+    resultEl.focus({ preventScroll: true });
+    resultEl.scrollIntoView({ block: "start" });
   }
 
   // ---------------------------------------------------------------- use my location
