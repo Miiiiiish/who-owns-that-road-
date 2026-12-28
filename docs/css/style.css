@@ -1,4 +1,4 @@
-/* Plain, accessible styling. Mobile first; wider screens put the result beside the map. */
+/* Plain, accessible styling. Mobile first; on computers the map fills the window (see the end). */
 :root {
   --state: #1f4e9c;    /* dark blue */
   --council: #e07b00;  /* orange: distinguishable from blue for common colour blindness */
@@ -104,7 +104,9 @@ a { color: #0b5cad; }
 }
 
 .legend { margin: 1rem 0 1.5rem; font-size: .95rem; }
-.legend h2 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.legend summary { cursor: pointer; }
+.legend h2 { display: inline; font-size: 1.05rem; margin: 0; }
+.legend .keys { margin-top: .5rem; }
 .legend .keys { display: grid; grid-template-columns: 1fr; gap: .45rem 1.5rem; }
 @media (min-width: 700px) { .legend .keys { grid-template-columns: 1fr 1fr; } }
 .key { display: inline-flex; align-items: center; gap: .5rem; }
@@ -127,13 +129,6 @@ a { color: #0b5cad; }
 .site-footer { border-top: 1px solid #ddd; padding-bottom: 2rem; font-size: .95rem; }
 .site-footer h2 { font-size: 1.1rem; margin: 1.25rem 0 .25rem; }
 .small { color: var(--muted); font-size: .9rem; }
-
-@media (min-width: 900px) {
-  .layout { flex-direction: row; }
-  /* Map stays in view while you scroll a long result panel */
-  #map { flex: 2; height: 70vh; position: sticky; top: 1rem; }
-  .result { flex: 1; align-self: flex-start; }
-}
 
 /* Report a problem: quick-pick buttons and photo */
 .chips { border: 0; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -196,3 +191,56 @@ a { color: #0b5cad; }
 .share-site .small { margin: .5rem 0 0; }
 .share-site .small:empty { display: none; }
 .share-site .button { font-size: .95rem; padding: .5rem .8rem; }
+
+.about-link { display: none; }   /* phones just scroll down */
+
+/* ---------------------------------------------------------------- computers
+   The map fills the window under the header. Search floats top left, the map key bottom
+   left, and road details on the right. "body.home" keeps this off the council pages.
+   Dials: --pane is the width of the road details, --header the height of the blue bar.
+   The 900px is also in js/app.js (wideScreen); change both together. */
+@media (min-width: 900px) {
+  .home { --pane: clamp(20rem, 30vw, 27rem); --gap: 1rem; --header: 3.75rem; }
+
+  .home .site-header { margin: 0; position: relative; z-index: 5; }
+  .home .site-header .wrap { max-width: none; height: var(--header); padding: 0 var(--gap);
+    display: flex; align-items: center; gap: clamp(.75rem, 1.4vw, 1.25rem); }
+  .home .site-header h1 { margin: 0; font-size: 1.4rem; white-space: nowrap; }
+  .home .tagline { display: none; }
+  .home .coverage { order: 1; margin: 0 0 0 auto; position: relative; white-space: nowrap; }
+  .home .about-link { order: 2; display: inline; font-size: .95rem; white-space: nowrap; }
+  .home .share-top { order: 3; margin: 0; white-space: nowrap; }
+  /* The council list drops down over the map instead of pushing it down */
+  .home .coverage-panel { position: absolute; top: calc(100% + .9rem); right: 0; width: 26rem; white-space: normal;
+    max-height: 60vh; overflow-y: auto; background: #16386f; padding: .5rem 1rem 1rem; border-radius: 0 0 10px 10px;
+    box-shadow: 0 6px 12px rgba(16, 40, 80, .3); }
+
+  .home main { max-width: none; padding: 0; }
+  .home .stage { position: relative; min-height: 30rem;
+    height: calc(100vh - var(--header)); height: calc(100dvh - var(--header)); }
+  .home .layout { display: block; }
+  .home #map { position: absolute; inset: 0; z-index: 0; height: auto; min-height: 0;
+    border: 0; border-radius: 0; box-shadow: none; }
+
+  .home .stage .search, .home .stage .legend, .home .stage .result {
+    position: absolute; margin: 0; background: #fff; border: 0; box-shadow: 0 2px 12px rgba(16, 40, 80, .3); }
+  .home .stage .search { top: var(--gap); left: var(--gap); z-index: 3; width: min(24rem, 100% - var(--pane) - 3 * var(--gap)); }
+  .home .locate-row { gap: .25rem .6rem; }
+  .home .locate { font-size: .9rem; padding: .4rem .7rem; }
+  .home .locate-row .hint { font-size: .9rem; }
+  .home .stage .legend { bottom: var(--gap); left: var(--gap); z-index: 1; width: 19rem; padding: .7rem 1rem; font-size: .85rem; line-height: 1.35; }
+  .home .stage .legend .keys { grid-template-columns: 1fr; }
+  .home .stage .result { top: var(--gap); right: var(--gap); z-index: 2; width: var(--pane);
+    max-height: calc(100% - 2 * var(--gap)); overflow-y: auto; overscroll-behavior: contain; }
+
+  /* Keep the zoom buttons and map credit clear of the road details, and the
+     "Zoom in to see roads" note clear of the map key */
+  .home #map .leaflet-right { right: calc(var(--pane) + var(--gap)); }
+  .home #map .leaflet-bottom.leaflet-left { left: 21rem; right: calc(var(--pane) + 5rem); bottom: 1.75rem; }
+  .home #map .zoom-hint { margin: 0; }
+
+  .home .share-site { max-width: 1168px; margin: 1.5rem auto; }
+}
+@media (min-width: 1300px) {
+  .home .tagline { display: block; font-size: .95rem; line-height: 1.3; }
+}
