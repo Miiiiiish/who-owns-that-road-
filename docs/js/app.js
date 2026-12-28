@@ -8,6 +8,8 @@
   3. Tapping a road, searching an address, or "Use my location" fills in the
      "Road details" panel, including a problem report with quick-pick
      problems and an optional photo.
+  4. A selected road has its own link (the #road=... part of the address), so
+     it can be shared. Opening that link shows the same road.
 
   Street suggestions as you type come from our own data (data/streets/).
   Full addresses use Nominatim (OpenStreetMap). Its usage policy asks for no
@@ -104,6 +106,8 @@
       if (b.isValid()) map.fitBounds(b, { animate: false });
       map.on("moveend", loadVisibleRoads);
       loadVisibleRoads();
+      openRoadLink();
+      window.addEventListener("hashchange", openRoadLink);
     })
     .catch(function (err) {
       console.error(err);
@@ -548,6 +552,7 @@
     var source = {
       map: "point I selected on a map",
       search: "searched address: " + (pt.label || ""),
+      link: "middle of this section of road, not the exact spot",
       gps: "my phone's location" + (pt.accuracy ? ", accurate to about " + Math.round(pt.accuracy) + " m" : "")
     }[pt.source];
     var lines = [
@@ -739,6 +744,131 @@
     layer.setStyle({ color: "#000", weight: 7 });
     layer.bringToFront();
     showRoad(layer.feature.properties, intro);
+    addShare(layer);
+  }
+
+  // ---------------------------------------------------------------- sharing a road
+  // A road's link looks like https://whoownsthatroad.com.au/#road=-37.721574,145.137036
+  //  - The point is the middle of that section of road, never the address searched or
+  //    the phone's location, so sharing a link doesn't give away where someone lives.
+  //    It's also well away from intersections, where the wrong road could be picked.
+  //  - Browsers don't send the part after "#" to any server, so neither the web host
+  //    nor the visitor counter sees which road it is.
+
+  // The point halfway along a road, measured along the line (longest piece if it has several).
+  function roadMiddle(layer) {
+    var g = layer.feature.geometry;
+    var best = null, bestLen = -1;
+    (g.type === "LineString" ? [g.coordinates] : g.coordinates).forEach(function (line) {
+      var pts = line.map(function (c) { return L.latLng(c[1], c[0]); });
+      var len = 0;
+      for (var i = 1; i < pts.length; i++) len += pts[i - 1].distanceTo(pts[i]);
+      if (len > bestLen) { bestLen = len; best = pts; }
+    });
+    var left = bestLen / 2;
+    for (var i = 1; i < best.length; i++) {
+      var d = best[i - 1].distanceTo(best[i]);
+      if (d > 0 && d >= left) {
+        var t = left / d, a = best[i - 1], b = best[i];
+        return L.latLng(a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t);
+      }
+      left -= d;
+    }
+    return best[0];
+  }
+
+  function setRoadHash(hash) {
+    // replaceState: doesn't add a Back button step for every road tapped.
+    history.replaceState(null, "", location.pathname + location.search + hash);
+  }
+
+  // Put the road's link in the address bar, and a share button at the end of the result.
+  function addShare(layer) {
+    var props = layer.feature.properties;
+    var mid = roadMiddle(layer);
+    var hash = "#road=" + mid.lat.toFixed(6) + "," + mid.lng.toFixed(6);
+    setRoadHash(hash);
+
+    var managerEl = resultEl.querySelector(".manager");
+    if (!managerEl) return;
+    var url = location.origin + location.pathname + hash;
+    var where = props.name + (props.suburb ? ", " + props.suburb : "");
+    var text = where + ". " + managerEl.textContent + "." +
+      (props.check ? " The official records aren't certain about this section, so check with them." : "");
+    var full = text + "\nWho to contact: " + url;
+
+    // One button at the bottom of the result, above the coffee line. Phones open the
+    // Share menu; computers copy the answer and link.
+    var box = document.createElement("div");
+    box.className = "share";
+    box.innerHTML = "<button type='button' class='button secondary' id='share-page'>Share this page</button>" +
+      "<p id='share-status' class='small' aria-live='polite'></p>";
+    resultEl.insertBefore(box, resultEl.querySelector(".coffee"));
+    var status = box.querySelector("#share-status");
+
+    function copyAnswer() {
+      copyText(full).then(function () {
+        status.textContent = "Copied the answer and link. Paste it into a message, comment or post.";
+      }, function () {
+        status.textContent = "Couldn't copy automatically. Please select and copy the text below.";
+        if (box.querySelector("textarea")) return;
+        var ta = document.createElement("textarea");
+        ta.value = full; ta.rows = 4; ta.readOnly = true;
+        ta.setAttribute("aria-label", "Answer and link to copy");
+        box.appendChild(ta); ta.select();
+      });
+    }
+    box.querySelector("#share-page").addEventListener("click", function () {
+      if (!(IS_TOUCH && navigator.share)) { copyAnswer(); return; }
+      navigator.share({ title: where, text: text, url: url }).catch(function (err) {
+        if (err.name !== "AbortError") copyAnswer();
+      });
+    });
+  }
+
+  // "Share this site": always the home page, whatever road is selected.
+  (function () {
+    var SITE_URL = "https://whoownsthatroad.com.au/";
+    var el = function (id) { return document.getElementById(id); };
+    var status = el("site-share-status"), top = el("share-top"), share = el("site-share"), copy = el("site-copy");
+    var canShare = IS_TOUCH && !!navigator.share;
+
+    function openShareMenu() {
+      navigator.share({
+        title: "Who Owns That Road?",
+        text: "Find out who manages a road in Victoria and who to contact about problems like potholes.",
+        url: SITE_URL
+      }).catch(function (err) {
+        if (err.name === "AbortError") return;
+        status.textContent = "Couldn't open the Share menu. Try one of the other buttons.";
+        showSection();
+      });
+    }
+    function showSection() {
+      el("share-site").scrollIntoView();
+      el("share-site").focus({ preventScroll: true });
+    }
+
+    // The button at the top opens the phone's Share menu, or on a computer goes to the buttons below.
+    top.hidden = false;
+    top.addEventListener("click", canShare ? openShareMenu : showSection);
+    share.hidden = !canShare;
+    share.addEventListener("click", openShareMenu);
+    copy.hidden = false;
+    copy.addEventListener("click", function () {
+      copyText(SITE_URL).then(function () { status.textContent = "Link copied."; },
+        function () { status.textContent = "Couldn't copy automatically. The address is " + SITE_URL; });
+    });
+  })();
+
+  // If the page was opened with a road link, show that road.
+  function openRoadLink() {
+    var m = /^#road=(-?\d{1,2}(?:\.\d+)?),(\d{1,3}(?:\.\d+)?)$/.exec(location.hash.replace(/%2C/i, ","));
+    if (!m || +m[1] < -90 || +m[2] > 180) return;
+    handlePoint(L.latLng(+m[1], +m[2]), {
+      source: "link", label: "Shared road", what: "road", exact: true,
+      intro: "<p class='small'>Showing a shared road. To report a problem, tap the exact spot on the map first.</p>"
+    });
   }
 
   // ---------------------------------------------------------------- geometry helpers
@@ -808,6 +938,7 @@
     // A suggestion is highlighted, or only one street matches: use it.
     var pick = activeIndex >= 0 ? shown[activeIndex] : (shown.length === 1 ? shown[0] : null);
     closeList();
+    setRoadHash("");   // the last road's link no longer matches what's on screen
     if (pick) { chooseStreet(pick, parseQuery(q).num); return; }
     geocode(q, null);
   });
@@ -1052,15 +1183,23 @@
     Promise.all(nearby.map(ensureRoads)).then(function () {
       // Now the detailed outlines are in, find which council the point is really in.
       var area = nearby.find(function (a) { return inGeoJSON([latlng.lng, latlng.lat], a.boundary); });
-      pickRoad(latlng, area, opts);
+      pickRoad(latlng, area, opts, nearby);
     }, function (err) {
       console.error(err);
       setResult("<h2>Road details</h2><p class='notice'>Sorry, the road data didn't load. Please try again.</p>");
     });
   }
 
-  function pickRoad(latlng, area, opts) {
+  function pickRoad(latlng, area, opts, nearby) {
     var hit = area ? nearestRoad(latlng, area) : null;
+    if (opts.source === "link") {
+      // The point is on the road itself, but a boundary road may be listed under the
+      // council next door, so take the closest road from any council nearby.
+      nearby.forEach(function (a) {
+        var h = nearestRoad(latlng, a);
+        if (h && (!hit || h.metres < hit.metres - 0.5)) { hit = h; area = a; }
+      });
+    }
     if (!area) {
       // Use any covered road within 50 m (boundary roads).
       areas.forEach(function (a) {
@@ -1096,6 +1235,7 @@
       var label = labelEl.textContent;
       locateBtn.disabled = true;
       labelEl.textContent = "Finding you…";
+      setRoadHash("");
       setResult("<h2>Road details</h2><p>Finding your location…</p>");
 
       function done() { locateBtn.disabled = false; labelEl.textContent = label; }

@@ -177,3 +177,22 @@ a { color: #0b5cad; }
 .street-list li .sub { color: var(--muted); }
 .street-list li[aria-selected="true"], .street-list li:hover { background: #e8eef8; }
 .street-list li.note { cursor: default; color: var(--muted); font-size: .9rem; background: #fff; }
+
+/* "Share this page" at the end of a result */
+.share { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid #dde3ea; }
+.share-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.share .button { font-size: .95rem; padding: .5rem .8rem; }
+.share .small { margin: .35rem 0 0; }
+.share .small:empty { display: none; }
+
+/* "Share this site" at the top and under the map key */
+.share-top {
+  font: inherit; font-size: .95rem; font-weight: 600; margin: .65rem 0 0; padding: .35rem .8rem;
+  background: transparent; color: #fff; border: 2px solid #fff; border-radius: 6px; cursor: pointer;
+}
+.share-site { margin: 0 0 1.5rem; }
+.share-site h2 { font-size: 1.05rem; margin: 0; }
+.share-site p { margin: .25rem 0 .75rem; }
+.share-site .small { margin: .5rem 0 0; }
+.share-site .small:empty { display: none; }
+.share-site .button { font-size: .95rem; padding: .5rem .8rem; }

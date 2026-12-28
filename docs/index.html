@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Who Owns That Road? Victoria</title>
   <meta name="description" content="Find out whether a Victorian road is managed by the state government or the local council, and who to contact about problems like potholes.">
+  <!-- The preview shown when someone shares a link (Facebook, Messenger, WhatsApp, etc.).
+       The image address must be the full one. If you change the picture, give the file a new name,
+       because Facebook keeps old copies. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Who Owns That Road?">
+  <meta property="og:title" content="Who Owns That Road? Victoria">
+  <meta property="og:description" content="Pothole, fallen tree or damaged sign? Find out who manages a road in Victoria and who to contact.">
+  <meta property="og:image" content="https://whoownsthatroad.com.au/img/share-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Who Owns That Road? Find out who manages a road in Victoria and who to contact. Map with state roads in blue and council roads in orange.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffbf47'/%3E%3Cpath d='M11 4 5 28M21 4l6 24' stroke='%231a1a1a' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 5v4M16 13v5M16 22v5' stroke='%231a1a1a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
   <meta name="theme-color" content="#16386f">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v=... makes browsers fetch the new file after an update. Change it whenever app.js or style.css changes. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-28e">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-28h">
 </head>
 <body>
   <a class="skip-link" href="#result">Skip to result</a>
@@ -18,6 +30,7 @@
     <div class="wrap">
       <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#ffbf47"/><path d="M11 4 5 28M21 4l6 24" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 5v4M16 13v5M16 22v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/></svg> Who Owns That Road?</h1>
       <p class="tagline">Find out who manages a road in Victoria and who to contact about problems like potholes.</p>
+      <button type="button" id="share-top" class="share-top" hidden>Share this site</button>
       <details class="coverage">
         <summary>Covers <span id="coverage-count">these</span> Victorian councils</summary>
         <p id="coverage-list">loading…</p>
@@ -67,6 +80,20 @@
       <span class="key"><span class="swatch boundary"></span> Council boundary</span>
       </div>
     </section>
+
+    <!-- Plain links, so Facebook and WhatsApp get nothing unless someone taps one. -->
+    <section id="share-site" class="share-site card" aria-labelledby="share-site-title" tabindex="-1">
+      <h2 id="share-site-title">Share this site</h2>
+      <p>Know someone with a pothole to report? Send them here.</p>
+      <div class="share-buttons">
+        <button type="button" id="site-share" class="button" hidden>Share</button>
+        <a class="button secondary" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwhoownsthatroad.com.au%2F" target="_blank" rel="noopener">Facebook</a>
+        <a class="button secondary" href="https://wa.me/?text=Who%20Owns%20That%20Road%3F%20Find%20out%20who%20manages%20a%20road%20in%20Victoria%20and%20who%20to%20contact%20about%20problems%20like%20potholes.%20https%3A%2F%2Fwhoownsthatroad.com.au%2F" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="button secondary" href="mailto:?subject=Who%20Owns%20That%20Road%3F&amp;body=Who%20Owns%20That%20Road%3F%20Find%20out%20who%20manages%20a%20road%20in%20Victoria%20and%20who%20to%20contact%20about%20problems%20like%20potholes.%0D%0A%0D%0Ahttps%3A%2F%2Fwhoownsthatroad.com.au%2F">Email</a>
+        <button type="button" id="site-copy" class="button secondary" hidden>Copy link</button>
+      </div>
+      <p id="site-share-status" class="small" aria-live="polite"></p>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -96,6 +123,8 @@
         Addresses you type are sent to Nominatim to find them on the map. This site does not store them.</li>
       <li>"Use my location": your location stays on your device and is only used to find the nearest road.
         It is included in a problem report only if you choose to send one.</li>
+      <li>Shared links: a road's link points to the middle of that section of road, not to your location or the
+        address you searched. Which road it is isn't sent to this site's host or visitor counter.</li>
       <li>Photos: a photo you add stays on your device. It is never uploaded to this site; it only goes
         wherever you choose to send it.</li>
       <!-- Shown by js/app.js once GOATCOUNTER_CODE is set there -->
@@ -111,6 +140,6 @@
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/app.js?v=2026-12-28e"></script>
+  <script src="js/app.js?v=2026-12-28h"></script>
 </body>
 </html>
