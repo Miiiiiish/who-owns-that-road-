@@ -178,8 +178,8 @@ a { color: #0b5cad; }
 .street-list li[aria-selected="true"], .street-list li:hover { background: #e8eef8; }
 .street-list li.note { cursor: default; color: var(--muted); font-size: .9rem; background: #fff; }
 
-/* Share buttons under "Managed by" */
-.share { margin: .75rem 0 0; }
+/* "Share this page" at the end of a result */
+.share { margin: 1.25rem 0 0; padding-top: 1rem; border-top: 1px solid #dde3ea; }
 .share-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 .share .button { font-size: .95rem; padding: .5rem .8rem; }
 .share .small { margin: .35rem 0 0; }

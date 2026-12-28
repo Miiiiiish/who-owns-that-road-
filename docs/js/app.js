@@ -782,7 +782,7 @@
     history.replaceState(null, "", location.pathname + location.search + hash);
   }
 
-  // Put the road's link in the address bar, and share buttons under "Managed by".
+  // Put the road's link in the address bar, and a share button at the end of the result.
   function addShare(layer) {
     var props = layer.feature.properties;
     var mid = roadMiddle(layer);
@@ -797,27 +797,18 @@
       (props.check ? " The official records aren't certain about this section, so check with them." : "");
     var full = text + "\nWho to contact: " + url;
 
+    // One button at the bottom of the result, above the coffee line. Phones open the
+    // Share menu; computers copy the answer and link.
     var box = document.createElement("div");
     box.className = "share";
-    // The phone's Share menu, where there is one. Computers get the copy button only.
-    var canShare = IS_TOUCH && !!navigator.share;
-    box.innerHTML = "<div class='share-buttons'>" +
-      (canShare ? "<button type='button' class='button secondary' id='share-road'>Share this answer</button>" : "") +
-      "<button type='button' class='button secondary' id='copy-road'>Copy answer and link</button></div>" +
+    box.innerHTML = "<button type='button' class='button secondary' id='share-page'>Share this page</button>" +
       "<p id='share-status' class='small' aria-live='polite'></p>";
-    managerEl.after(box);
+    resultEl.insertBefore(box, resultEl.querySelector(".coffee"));
     var status = box.querySelector("#share-status");
 
-    if (canShare) {
-      box.querySelector("#share-road").addEventListener("click", function () {
-        navigator.share({ title: where, text: text, url: url }).catch(function (err) {
-          if (err.name !== "AbortError") status.textContent = "Couldn't open the Share menu. Try Copy answer and link instead.";
-        });
-      });
-    }
-    box.querySelector("#copy-road").addEventListener("click", function () {
+    function copyAnswer() {
       copyText(full).then(function () {
-        status.textContent = "Copied. Paste it into a message, comment or post.";
+        status.textContent = "Copied the answer and link. Paste it into a message, comment or post.";
       }, function () {
         status.textContent = "Couldn't copy automatically. Please select and copy the text below.";
         if (box.querySelector("textarea")) return;
@@ -825,6 +816,12 @@
         ta.value = full; ta.rows = 4; ta.readOnly = true;
         ta.setAttribute("aria-label", "Answer and link to copy");
         box.appendChild(ta); ta.select();
+      });
+    }
+    box.querySelector("#share-page").addEventListener("click", function () {
+      if (!(IS_TOUCH && navigator.share)) { copyAnswer(); return; }
+      navigator.share({ title: where, text: text, url: url }).catch(function (err) {
+        if (err.name !== "AbortError") copyAnswer();
       });
     });
   }
