@@ -15,6 +15,7 @@ who-owns-that-road-/
   docs/                  The website. GitHub Pages publishes this folder as-is.
     index.html           The page
     css/style.css        Look and layout
+    img/share-preview.png  Picture shown when a link is shared on Facebook, Messenger, etc.
     js/app.js            Map, search and "who manages this road" logic
     vendor/goatcounter/  Copy of the GoatCounter visitor counter script (count.js v5)
     vendor/leaflet/      Copy of the Leaflet map library (v1.9.4), so we don't rely on a CDN
@@ -130,6 +131,13 @@ website, add them to that file and merge to `main`. The site updates in a couple
 After editing `docs/js/app.js` or `docs/css/style.css`, change the `?v=...` on their links in
 `docs/index.html` (e.g. to today's date). Browsers keep files for up to 10 minutes, and without
 this a phone can load the new page with the old code.
+
+### Links to a road
+
+Selecting a road puts its link in the address bar, e.g. `/#road=-37.721574,145.137036`. The numbers are
+the middle of that section of road (latitude, longitude), so links keep working when the map data is
+rebuilt, and don't reveal the address someone searched. Every link shows the same preview picture
+on Facebook, because Facebook doesn't see the part after `#`.
 
 ## Publishing
 
