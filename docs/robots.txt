@@ -1,0 +1,6 @@
+# Search engines may read everything. Don't block /data/ or /js/: Google runs the
+# page like a browser does, and would see an error message without them.
+User-agent: *
+Allow: /
+
+Sitemap: https://whoownsthatroad.com.au/sitemap.xml

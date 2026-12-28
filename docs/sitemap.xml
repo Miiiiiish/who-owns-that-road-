@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages for search engines to list. Add a <url> block for each new page.
+     Links to a road (/#road=...) don't belong here: search engines ignore the part after #. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://whoownsthatroad.com.au/</loc>
+  </url>
+</urlset>
