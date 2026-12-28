@@ -122,6 +122,12 @@ MINOR_CLASS_CODES = ["6"]        # unsealed -> track; sealed and unnamed -> lane
 # only about 20% overall, so names ending in these words don't count:
 TRACK_NAME_TYPES = ["TRACK", "TRAIL", "FIRETRAIL", "FIREBREAK", "FIRELINE", "BREAK", "WALK",
                     "ACCESS"]    # ACCESS is a GUESS: too few coded examples to test
+# Nor do numbered roads ("Road 48", "B2 Road"), or fire and private roads. Numbered
+# names cluster in what look like plantations and works sites, and none of the
+# council-coded roads we tested had one.
+LIKELY_SKIP_NAMES = r"(?i)\d|\b(?:fire|private)\b"
+# Whole localities to skip. Cocoroc is Melbourne Water's Western Treatment Plant.
+LIKELY_SKIP_LOCALITIES = ["COCOROC"]
 # Only guess "probably" where fewer than this share of non-state segments have a
 # code. Above it, a blank code is itself a hint that the road isn't the council's.
 # Set to 0 to turn the "probably the council" label off.

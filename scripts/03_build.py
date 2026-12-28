@@ -173,7 +173,9 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
         # Named, unsealed minor roads: often the council's (see config.py). Where a fair
         # few roads are coded but this one isn't, we can't say either way.
         likely = (cls.isin(C.MINOR_CLASS_CODES) & ~sealed & ~unnamed &
-                  ~r["road_type"].fillna("").str.upper().isin(C.TRACK_NAME_TYPES))
+                  ~r["road_type"].fillna("").str.upper().isin(C.TRACK_NAME_TYPES) &
+                  ~r[first_present(r, C.ROAD_NAME_FIELDS, "")].fillna("").str.contains(C.LIKELY_SKIP_NAMES) &
+                  ~r["left_locality"].fillna("").str.upper().isin(C.LIKELY_SKIP_LOCALITIES))
         likely_why = "likely" if coverage < C.LIKELY_MAX_AUTH_COVERAGE else "no_code"
         free = ((r["manager"] == "council") & (r["other_council"] == "") &
                 ~(code == own).fillna(False).astype(bool))

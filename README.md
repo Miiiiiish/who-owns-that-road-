@@ -105,7 +105,8 @@ website, add them to that file and merge to `main`. The site updates in a couple
      says it's a track (class 7/9, or an unsealed class 6). Sealed, unnamed class 6 roads are
      mostly suburban laneways and are shown as "lane: probably council". Tested on Nillumbik: about 2% of council
      road length is wrongly caught by this rule, and some private roads are missed.
-   Named, unsealed class 6 roads ("Smith Road", but not "Smith Track") are shown as "probably the
+   Named, unsealed class 6 roads ("Smith Road", but not "Smith Track", numbered roads like
+   "Road 48", or anything in the Western Treatment Plant) are shown as "probably the
    council, check with them". They still count as "unknown" in the totals, with their length in
    `likely_council_km` in `areas.json`. In the three rural councils with enough codes to test, the
    council was recorded as manager for about 79% (Southern Grampians), 75% (Ararat) and 59% (East
