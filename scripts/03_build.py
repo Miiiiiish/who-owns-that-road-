@@ -26,13 +26,21 @@ Outputs (in docs/data/, loaded by the website):
   roads_<council>.geojson     road lines with name + manager
   boundary_<council>.geojson  council outline
   parks_<council>.geojson     park, reserve and state forest outlines in the council (with manager)
+  outlines.geojson            every council's outline, simplified, in one small file
+                              (loaded on every visit; the detailed boundary_ file
+                              loads with a council's roads)
   areas.json                  list of councils built, and data dates
-  streets/<letter>.json       street names + suburbs for the search suggestions,
-                              split by first letter so the site loads only one part
+  streets/<xx>.json           street names + suburbs for the search suggestions, split
+                              by the first two letters so the site loads only one part
 And in data/review/: review_<council>.csv, roads where the sources disagree.
 """
+import contextlib
+import io
 import json
+import os
+import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 
 import geopandas as gpd
@@ -143,7 +151,7 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
 
     r.loc[(code == own) & (r["manager"] == "state"), "check"] = "disagree"
     neighbour = code.isin([k for k in lga_codes if k != own]) & (r["manager"] == "council")
-    r.loc[neighbour, "other_council"] = code[neighbour].map(lga_codes).str.lower().str.replace(" ", "_")
+    r.loc[neighbour, "other_council"] = code[neighbour].map(lga_codes).map(C.slug)
 
     coverage = code[not_state].notna().mean() if not_state.any() else 0
     print(f"  Vicmap authority code filled in for {coverage:.0%} of non-state segments")
@@ -282,16 +290,30 @@ def build_council(council, lga, lga_codes, roads, dtp, parks):
 
 
 def shard_key(name):
-    """Which street list a name goes in: its first letter, or "0" for anything else."""
-    c = name[:1].lower()
-    return c if "a" <= c <= "z" else "0"
+    """Which street list a name goes in: the first two letters of its first word
+    ("Beaconsfield Road" -> "be", "O'Connor Street" -> "oc"), or "0" if it doesn't
+    start with a letter. shardKey() in docs/js/app.js must work the same way."""
+    first = next(iter(re.findall(r"[a-z0-9]+", re.sub("['\u2019]", "", name.lower()))), "")
+    return first[:2] if first[:1].isalpha() else "0"
+
+
+def write_outlines(areas):
+    """One small file with every council's outline, for the first view of the map."""
+    parts = []
+    for a in areas:
+        g = gpd.read_file(C.SITE_DATA_DIR / a["boundary_file"].split("/", 1)[1]).to_crs(C.METRIC_CRS)
+        parts.append(gpd.GeoDataFrame({"slug": [a["slug"]]},
+                                      geometry=[shapely.union_all(g.geometry.simplify(C.OUTLINE_SIMPLIFY_M).values)],
+                                      crs=C.METRIC_CRS))
+    write_geojson(pd.concat(parts, ignore_index=True).to_crs("EPSG:4326"),
+                  C.SITE_DATA_DIR / "outlines.geojson", decimals=4)
 
 
 def write_street_index(areas):
     """Street lists for the search box suggestions: one entry per street name and
     suburb, with a point on the longest piece of that street (so picking a
-    suggestion lands on the road itself). Split by first letter of the street
-    name. Built from the road files of every council in areas."""
+    suggestion lands on the road itself). Split by the first two letters of the
+    street name. Built from the road files of every council in areas."""
     best = {}
     for area in areas:
         gdf = gpd.read_file(C.SITE_DATA_DIR / area["roads_file"].split("/", 1)[1])
@@ -324,9 +346,9 @@ def write_street_index(areas):
     print(f"  wrote docs/data/streets/ ({total} streets in {len(shards)} files, {size/1e6:.2f} MB)")
 
 
-def write_geojson(gdf, path):
+def write_geojson(gdf, path, decimals=C.COORD_DECIMALS):
     path.parent.mkdir(parents=True, exist_ok=True)
-    gdf.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=C.COORD_DECIMALS)
+    gdf.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=decimals)
     # Leave out empty properties ("") to keep files small; the site treats a
     # missing property the same as an empty one.
     gj = json.loads(path.read_text())
@@ -355,6 +377,32 @@ def load_parks(folder):
     return gpd.GeoDataFrame(parks, geometry="geometry", crs=C.METRIC_CRS)
 
 
+SHARED = {}   # filled in once per worker process by load_shared()
+
+
+def load_shared():
+    lga = gpd.read_file(C.RAW_DIR / "vicmap_lga.geojson")
+    # Council codes, e.g. "356" -> "NILLUMBIK". Vicmap uses these as authority codes for councils.
+    # Alpine resorts are left out: they're in the same list but aren't councils.
+    SHARED["lga_codes"] = {str(code): name for code, name in
+                           zip(lga["lga_code"], lga["lga_name"].str.upper().str.strip())
+                           if not any(part in name for part in C.SKIP_NAME_PARTS)}
+    SHARED["lga"] = lga
+    SHARED["dtp"] = gpd.read_file(C.RAW_DIR / "dtp_managed_roads.geojson").to_crs(C.METRIC_CRS)
+
+
+def build_one(council):
+    """Build one council. Returns what it printed (so councils' messages don't mix) and its details."""
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log):
+        folder = C.council_raw_dir(council)
+        roads = gpd.read_file(folder / "roads.geojson").to_crs(C.METRIC_CRS)
+        area = build_council(council, SHARED["lga"], SHARED["lga_codes"], roads, SHARED["dtp"],
+                             load_parks(folder))
+        area["data_downloaded_at"] = json.loads((folder / "meta.json").read_text())["downloaded_at"]
+    return log.getvalue(), area
+
+
 def main():
     args = C.council_args("Build the map files.").parse_args()
     print("Loading council boundaries and DTP Managed Roads...")
@@ -364,21 +412,16 @@ def main():
     if args.list:
         print("\n".join(councils))
         return
-    dtp = gpd.read_file(C.RAW_DIR / "dtp_managed_roads.geojson").to_crs(C.METRIC_CRS)
     sources = json.loads((C.RAW_DIR / "sources.json").read_text())
-    # Council codes, e.g. "356" -> "NILLUMBIK". Vicmap uses these as authority codes for councils.
-    lga_codes = dict(zip(lga["lga_code"].astype(str), lga["lga_name"].str.upper().str.strip()))
 
-    built, skipped = [], []
-    for council in councils:
-        folder = C.council_raw_dir(council)
-        if not (folder / "meta.json").exists():
-            skipped.append(council)
-            continue
-        roads = gpd.read_file(folder / "roads.geojson").to_crs(C.METRIC_CRS)
-        area = build_council(council, lga, lga_codes, roads, dtp, load_parks(folder))
-        area["data_downloaded_at"] = json.loads((folder / "meta.json").read_text())["downloaded_at"]
-        built.append(area)
+    ready = [c for c in councils if (C.council_raw_dir(c) / "meta.json").exists()]
+    skipped = [c for c in councils if c not in ready]
+    # Councils don't depend on each other, so build several at once, one per processor core.
+    built = []
+    with ProcessPoolExecutor(min(C.MAX_JOBS, os.cpu_count() or 1), initializer=load_shared) as pool:
+        for log, area in pool.map(build_one, ready):
+            print(log, end="", flush=True)
+            built.append(area)
     if skipped:
         print(f"\nNOT BUILT (not downloaded yet, run 01_download.py first): {', '.join(skipped)}")
 
@@ -391,6 +434,7 @@ def main():
                     if (C.SITE_DATA_DIR / a["roads_file"].split("/", 1)[1]).exists()),
                    key=lambda a: a["council"])
     write_street_index(areas)
+    write_outlines(areas)
     for stale in ("parks.geojson", "streets.json"):   # older single-file versions
         (C.SITE_DATA_DIR / stale).unlink(missing_ok=True)
     dates = sorted(a["data_downloaded_at"] for a in areas if a.get("data_downloaded_at"))
@@ -400,6 +444,7 @@ def main():
             "method": {"buffer_m": C.BUFFER_M, "state_share_threshold": C.STATE_SHARE_THRESHOLD,
                        "park_share_threshold": C.PARK_SHARE_THRESHOLD, "metric_crs": C.METRIC_CRS},
             "streets_dir": "data/streets/",
+            "outlines_file": "data/outlines.geojson",
             "sources": {k: v for k, v in sources.items() if isinstance(v, dict)},
             "areas": areas}
     meta_path.write_text(json.dumps(meta, indent=2))

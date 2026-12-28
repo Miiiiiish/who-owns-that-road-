@@ -62,11 +62,11 @@
     });
   }
 
-  // Council outlines load straight away (they're small). Each council's roads
+  // Rough council outlines load straight away (one small file). Each council's roads
   // load only once the map is zoomed in on that council (or a search or
   // location lands in it), so the page stays quick on phones even though the
   // rural councils have tens of thousands of tracks.
-  var ROADS_MIN_ZOOM = 11;
+  var ROADS_MIN_ZOOM = 12;
 
   Promise.all([getJSON("data/areas.json"), getJSON("data/contacts.json")])
     .then(function (res) {
@@ -74,11 +74,13 @@
       contacts = res[1];
       showDataDate(meta);
       if (meta.streets_dir) streetsDir = meta.streets_dir;
-      return Promise.all(meta.areas.map(loadArea));
+      return getJSON(meta.outlines_file).then(function (outlines) {
+        var bySlug = {};
+        outlines.features.forEach(function (f) { bySlug[f.properties.slug] = f; });
+        meta.areas.forEach(function (a) { addArea(a, bySlug[a.slug]); });
+      });
     })
     .then(function () {
-      // Keep the order from areas.json (loading finishes in any order).
-      areas.sort(function (x, y) { return x.order - y.order; });
       document.getElementById("coverage-count").textContent = areas.length;
       document.getElementById("coverage-list").textContent =
         areas.map(function (a) { return councilName(a.slug); }).join(", ");
@@ -107,17 +109,21 @@
     }).addTo(map);
   }
 
-  function loadArea(area, i) {
-    return getJSON(area.boundary_file).then(function (boundary) {
-      var boundaryLayer = L.geoJSON(boundary, {
-        style: { color: "#6a3d9a", weight: 3, opacity: 0.5, fill: false },
-        interactive: false
-      }).addTo(map);
-      areas.push({
-        slug: area.slug, order: i, boundary: boundary, boundaryLayer: boundaryLayer,
-        bounds: boundaryLayer.getBounds(), roadsFile: area.roads_file, parksFile: area.parks_file,
-        roadsLayer: null, roadsPromise: null
-      });
+  function drawOutline(gj) {
+    return L.geoJSON(gj, {
+      style: { color: "#6a3d9a", weight: 3, opacity: 0.5, fill: false },
+      interactive: false
+    }).addTo(map);
+  }
+
+  // Start with the rough outline. The detailed one replaces it when the
+  // council's roads load.
+  function addArea(area, outline) {
+    var layer = drawOutline(outline);
+    areas.push({
+      slug: area.slug, boundary: outline, boundaryLayer: layer, bounds: layer.getBounds(),
+      boundaryFile: area.boundary_file, roadsFile: area.roads_file, parksFile: area.parks_file,
+      roadsLayer: null, roadsPromise: null
     });
   }
 
@@ -128,7 +134,11 @@
       if (area.parksFile) {
         getJSON(area.parksFile).then(addParks, function (err) { console.error(err); });
       }
-      area.roadsPromise = getJSON(area.roadsFile).then(function (roads) {
+      area.roadsPromise = Promise.all([getJSON(area.roadsFile), getJSON(area.boundaryFile)]).then(function (res) {
+        var roads = res[0];
+        map.removeLayer(area.boundaryLayer);
+        area.boundary = res[1];
+        area.boundaryLayer = drawOutline(res[1]);
         area.roadsLayer = L.geoJSON(roads, {
           renderer: renderer,
           style: styleFor,
@@ -156,8 +166,32 @@
     if (map.getZoom() < ROADS_MIN_ZOOM) return;
     var view = map.getBounds();
     areas.forEach(function (a) {
-      if (view.intersects(a.bounds)) ensureRoads(a).catch(function (err) { console.error(err); });
+      if (view.intersects(a.bounds) && outlineTouches(a, view)) ensureRoads(a).catch(function (err) { console.error(err); });
     });
+  }
+
+  // Call fn(ring) for every ring of a council's outline ([[lng, lat], ...]).
+  function eachRing(gj, fn) {
+    (gj.features || [gj]).forEach(function (f) {
+      var c = f.geometry.coordinates;
+      (f.geometry.type === "Polygon" ? [c] : c).forEach(function (poly) { poly.forEach(fn); });
+    });
+  }
+
+  // Is any part of the council really inside this box? Rural councils are big and
+  // oddly shaped, so checking only their bounding box would load files nobody sees.
+  function outlineTouches(area, box) {
+    var c = box.getCenter();
+    if (inGeoJSON([c.lng, c.lat], area.boundary)) return true;
+    var b = L.bounds([box.getWest(), box.getSouth()], [box.getEast(), box.getNorth()]);
+    var hit = false;
+    eachRing(area.boundary, function (ring) {
+      for (var i = 1; i < ring.length && !hit; i++) {
+        // clipSegment gives false when the line misses the box completely.
+        hit = !!L.LineUtil.clipSegment(L.point(ring[i - 1]), L.point(ring[i]), b, false);
+      }
+    });
+    return hit;
   }
 
   // Small note on the map: "Zoom in to see roads" / "Loading roads…".
@@ -768,10 +802,10 @@
   var listEl = document.getElementById("street-list");
   var statusEl = document.getElementById("street-status");
   var MAX_SHOWN = 8;
-  // Street lists are split by the street name's first letter (data/streets/b.json
+  // Street lists are split by the street name's first two letters (data/streets/be.json
   // etc.), so only the part needed for what's typed is downloaded.
   var streetsDir = "data/streets/";
-  var shardData = {};          // letter -> [{ name, suburb, lon, lat, words }]
+  var shardData = {};          // "be" -> [{ name, suburb, lon, lat, words }]
   var shardPromise = {};
   var shown = [];              // streets currently in the list
   var activeIndex = -1;
@@ -784,13 +818,21 @@
     mt: "mount", fwy: "freeway", wy: "way", esp: "esplanade", tk: "track", trk: "track"
   };
 
+  // Apostrophes are dropped, so "o'connor" finds Vicmap's "Oconnor Street".
   function words(text) {
-    return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return text.toLowerCase().replace(/['\u2019]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
   }
 
+  // Must match shard_key() in scripts/03_build.py.
   function shardKey(token) {
-    var c = token.charAt(0);
-    return c >= "a" && c <= "z" ? c : "0";
+    return /^[a-z]/.test(token) ? token.slice(0, 2) : "0";
+  }
+
+  // The lists to search for a first word: "mt" could be stored as "Mt" or "Mount".
+  function shardKeys(token) {
+    var keys = [shardKey(token)], full = ABBR[token] && shardKey(ABBR[token]);
+    if (full && full !== keys[0]) keys.push(full);
+    return keys;
   }
 
   function loadShard(key) {
@@ -802,12 +844,14 @@
       }, function (err) {
         if (!/ 404$/.test(err.message)) {
           console.error(err);
-          delete shardPromise[key];   // try again next time
-          return;
+          delete shardPromise[key];   // try again on the next key press
+          return "failed";
         }
-        shardData[key] = [];          // no streets start with this letter
-      }).then(function () {
-        if (document.activeElement === input && input.value.trim()) updateList();
+        shardData[key] = [];          // no streets start with these letters
+      }).then(function (outcome) {
+        if (outcome === "failed") {
+          showList([], "Street names didn't load. Press Search to look up the address instead.");
+        } else if (document.activeElement === input && input.value.trim()) updateList();
       });
     }
     return shardPromise[key];
@@ -835,13 +879,13 @@
     input.removeAttribute("aria-activedescendant");
     if (q.tokens.join("").length < 3) { closeList(); return; }
     var first = q.tokens[0], firstFull = ABBR[first];
-    var key = shardKey(first);
-    var streets = shardData[key];
-    if (!streets) {
-      loadShard(key);
+    var keys = shardKeys(first);
+    if (!keys.every(function (k) { return shardData[k]; })) {
+      keys.forEach(loadShard);
       showList([], "Loading street names…");
       return;
     }
+    var streets = [].concat.apply([], keys.map(function (k) { return shardData[k]; }));
     var hits = [];
     for (var i = 0; i < streets.length && hits.length < 300; i++) {
       if (matches(streets[i], q.tokens)) hits.push(streets[i]);
@@ -946,12 +990,14 @@
     }
     map.setView(latlng, 17);
 
-    var area = areas.find(function (a) { return inGeoJSON([latlng.lng, latlng.lat], a.boundary); });
-    // Right on a council boundary (e.g. a boundary road) the point can fall just
-    // outside every outline, so also load the roads of any council close by.
-    var nearby = areas.filter(function (a) { return a === area || a.bounds.pad(0.05).contains(latlng); });
+    // Load every council within about 500 m. The outlines are rough until a council's
+    // roads load, and a boundary road can fall just outside every one of them.
+    var box = latlng.toBounds(1000);
+    var nearby = areas.filter(function (a) { return box.intersects(a.bounds) && outlineTouches(a, box); });
     setResult("<h2>Road details</h2>" + opts.intro + "<p>Finding the nearest road…</p>");
     Promise.all(nearby.map(ensureRoads)).then(function () {
+      // Now the detailed outlines are in, find which council the point is really in.
+      var area = nearby.find(function (a) { return inGeoJSON([latlng.lng, latlng.lat], a.boundary); });
       pickRoad(latlng, area, opts);
     }, function (err) {
       console.error(err);
@@ -970,9 +1016,8 @@
     }
     if (!area) {
       setResult("<h2>Road details</h2>" + opts.intro +
-        "<p>That " + opts.what + " is outside the area this site covers so far (" +
-        esc(document.getElementById("coverage-list").textContent) +
-        "). More councils are coming.</p>");
+        "<p>That " + opts.what + " is outside the councils this site covers. " +
+        "The list at the top of the page shows which ones are included.</p>");
       return;
     }
     if (!hit) {

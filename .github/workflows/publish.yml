@@ -1,0 +1,183 @@
+# Builds the map data for all of Victoria and publishes the site.
+#
+# Runs in three situations:
+#   Monthly          downloads fresh government data, builds, checks, publishes.
+#                    Tries on the 2nd, 3rd and 4th; once one works, the rest skip.
+#   Push to main     publishes the changed page or contacts with the map data from
+#                    the last build. No download, so it takes a minute or two.
+#   Run workflow     the button on GitHub's Actions tab. Full build unless unticked.
+#
+# The map data is never committed. The last good build is kept as a file on the
+# repository's "map-data" release, along with the one before it.
+name: Build and publish
+
+on:
+  schedule:
+    - cron: "17 14 2-4 * *"      # 14:17 UTC = overnight in Melbourne
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+    inputs:
+      build_data:
+        description: Download and build fresh map data (slow)
+        type: boolean
+        default: true
+      start_over:
+        description: Ignore councils already downloaded this month
+        type: boolean
+        default: false
+      accept_big_changes:
+        description: Skip the comparison with the last build (after checking a big change is real)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      publish: ${{ steps.decide.outputs.publish }}
+      month: ${{ steps.decide.outputs.month }}
+    steps:
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          BUILD_DATA: ${{ inputs.build_data }}
+        run: |
+          month=$(date -u +%Y-%m); build=false; publish=true
+          if [ "$EVENT" = workflow_dispatch ]; then build=$BUILD_DATA; fi
+          if [ "$EVENT" = schedule ]; then
+            build=true
+            if gh release download map-data -p areas.json 2>/dev/null &&
+               [ "$(jq -r '.built_on[0:7]' areas.json)" = "$month" ]; then
+              echo "This month's data is already published. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
+              build=false; publish=false
+            fi
+          fi
+          printf 'build=%s\npublish=%s\nmonth=%s\n' "$build" "$publish" "$month" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350         # GitHub stops any job at 6 hours
+    concurrency: build-data      # never two downloads at once
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+
+      # Councils downloaded by an earlier run this month that didn't finish.
+      - uses: actions/cache/restore@v6
+        if: ${{ !inputs.start_over }}
+        with:
+          path: data/raw
+          key: raw-${{ needs.plan.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: raw-${{ needs.plan.outputs.month }}-
+
+      - name: Download all councils
+        run: python -u scripts/01_download.py --all
+
+      # Even if the download failed: keeps the councils that did finish.
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: data/raw
+          key: raw-${{ needs.plan.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Build map files
+        run: python -u scripts/03_build.py --all
+
+      - name: Check before publishing
+        env:
+          ACCEPT: ${{ inputs.accept_big_changes }}
+        run: |
+          previous=()
+          if [ "$ACCEPT" != true ] && gh release download map-data -p areas.json -D /tmp/last 2>/dev/null; then
+            previous=(--previous /tmp/last/areas.json)
+          fi
+          python scripts/04_check.py --all "${previous[@]}"
+
+      # contacts.json is left out: the copy in the repository is always the one used.
+      - name: Pack the map files
+        run: tar -czf site-data.tar.gz --exclude=data/contacts.json -C docs data
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-data
+          path: site-data.tar.gz
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: roads-to-review
+          path: data/review
+          retention-days: 90
+
+  publish:
+    needs: [plan, build]
+    # Runs after a good build, or straight away when no build was needed.
+    if: >-
+      !cancelled() && needs.plan.outputs.publish == 'true' && github.ref == 'refs/heads/main' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    concurrency: publish-site
+    permissions:
+      contents: write            # to update the map-data release
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main              # a build takes a while; use the newest page and contacts
+
+      - uses: actions/download-artifact@v8
+        if: needs.build.result == 'success'
+        with:
+          name: site-data
+      - name: Keep this build for later page updates
+        if: needs.build.result == 'success'
+        run: |
+          tar -xzf site-data.tar.gz data/areas.json
+          gh release view map-data >/dev/null 2>&1 ||
+            gh release create map-data --latest=false --title "Map data" \
+              --notes "Latest map files built by the Build and publish workflow. Data © State of Victoria, CC BY 4.0. Updated automatically: don't edit."
+          if gh release download map-data -p site-data.tar.gz -O site-data-previous.tar.gz; then
+            gh release upload map-data site-data-previous.tar.gz --clobber
+          fi
+          gh release upload map-data site-data.tar.gz data/areas.json --clobber
+
+      - name: Get the last build
+        if: needs.build.result == 'skipped'
+        run: |
+          if gh release view map-data >/dev/null 2>&1; then
+            gh release download map-data -p site-data.tar.gz
+          else
+            echo "No statewide build yet: publishing the councils in the repository." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Put the map files into the site
+        run: |
+          [ -f site-data.tar.gz ] || exit 0
+          find docs/data -mindepth 1 ! -name contacts.json -delete
+          tar -xzf site-data.tar.gz -C docs
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -141,6 +141,12 @@ PARK_MANAGER_KEYS = {
 # Map file size controls: simplify lines (metres) and round coordinates.
 SIMPLIFY_M = 2
 COORD_DECIMALS = 6   # about 0.1 m
+# Council outlines in outlines.geojson, which every visitor downloads. Only drawn as
+# thin lines on the zoomed-out map, so they can be rough. Raise to shrink the file.
+OUTLINE_SIMPLIFY_M = 100
+
+# Councils built at the same time. Lower this if the computer runs out of memory.
+MAX_JOBS = 4
 
 HTTP_HEADERS = {"User-Agent": "who-owns-that-road-data-script/0.1"}
 

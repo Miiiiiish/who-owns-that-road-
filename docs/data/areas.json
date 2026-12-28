@@ -8,6 +8,7 @@
     "metric_crs": "EPSG:7899"
   },
   "streets_dir": "data/streets/",
+  "outlines_file": "data/outlines.geojson",
   "sources": {
     "dtp_managed_roads": {
       "title": "DTP Managed Roads",
