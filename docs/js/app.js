@@ -834,7 +834,12 @@
     // Share menu; computers copy the answer and link.
     var box = document.createElement("div");
     box.className = "share";
-    box.innerHTML = "<button type='button' class='button secondary' id='share-page'>Share this page</button>" +
+    // "Report a mistake" is about this site's information, not potholes. It opens report.html in a
+    // new tab, so a council report or photo already started here isn't lost.
+    box.innerHTML = "<div class='share-buttons'>" +
+      "<button type='button' class='button secondary' id='share-page'>Share this page</button>" +
+      "<a class='button secondary' target='_blank' rel='noopener' href='report.html" + esc(hash) +
+        "&amp;name=" + esc(encodeURIComponent(where)) + "'>Report a mistake on this site</a></div>" +
       "<p id='share-status' class='small' aria-live='polite'></p>";
     resultEl.insertBefore(box, resultEl.querySelector(".coffee"));
     var status = box.querySelector("#share-status");

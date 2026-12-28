@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report a mistake | Who Owns That Road?</title>
+  <!-- Only reached from the "Report a mistake" button, so search engines are asked to leave it out. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16386f">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-28l">
+  <style>
+    main.page, .site-header .wrap { max-width: 760px; }
+    .site-header a { color: #fff; }
+    .home-line { margin: 0 0 .5rem; font-weight: 600; }
+    #report-form { display: block; width: 100%; height: 1000px; border: 0; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="home-line"><a id="back" href="./">Who Owns That Road?</a></p>
+      <h1>Report a mistake on this site</h1>
+      <p class="tagline">Tell us if something here is wrong, such as who manages a road or how to contact them.</p>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="notice"><strong>This doesn't report potholes or hazards.</strong> Nothing here goes to the council or the state.
+      For those, use the contact details shown with the road on the <a id="back2" href="./">map</a>. In an emergency, call 000.</p>
+    <p id="about-road" hidden>You're reporting a mistake about <strong id="road-name"></strong>.</p>
+
+    <iframe id="report-form" title="Report a mistake form"></iframe>
+
+    <p class="small">Form not showing? <a id="direct" href="#" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+    <p class="small">The form is run by Jotform. What you enter, and the road you came from, goes to Jotform and to the person who
+      runs this site. Your email is optional and only used to reply to you.</p>
+  </main>
+
+  <script>
+  (function () {
+    // The number in the form's address on Jotform. To use a different form, change only this.
+    var FORM_ID = "263613429780058";
+    // The "unique names" of two questions in that form (in Jotform: question settings > Advanced >
+    // Field Details). If a question is remade in Jotform and stops filling itself in, check these.
+    var ROAD_FIELD = "q4_textbox2", LINK_FIELD = "q7_textbox5";
+
+    // The button passes the road as report.html#road=-37.721574,145.137036&name=Smith%20Road
+    var el = function (id) { return document.getElementById(id); };
+    var given = new URLSearchParams(location.hash.slice(1));
+    var point = given.get("road") || "", name = (given.get("name") || "").slice(0, 150);
+    var send = new URLSearchParams();
+    if (name) {
+      el("road-name").textContent = name;
+      el("about-road").hidden = false;
+      send.set(ROAD_FIELD, name);
+    }
+    if (/^-?\d{1,2}\.\d+,\d{1,3}\.\d+$/.test(point)) {
+      var home = new URL("./#road=" + point, location.href).href;
+      send.set(LINK_FIELD, home);
+      el("back").href = el("back2").href = home;
+    }
+    var address = "https://form.jotform.com/" + FORM_ID + (send.toString() ? "?" + send : "");
+    el("report-form").src = address;
+    el("direct").href = address;
+
+    // Jotform tells the page how tall the form is, so it doesn't get its own scrollbar.
+    window.addEventListener("message", function (e) {
+      if (!/^https:\/\/([a-z0-9-]+\.)?jotform\.com$/.test(e.origin) || typeof e.data !== "string") return;
+      var m = /^setHeight:(\d+)/.exec(e.data);
+      if (m) el("report-form").style.height = Math.min(Math.max(+m[1], 300), 4000) + "px";
+    });
+  })();
+  </script>
+</body>
+</html>
