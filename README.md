@@ -4,9 +4,9 @@ A free website for Victoria, Australia. Type an address or tap a road and it tel
 who manages the road (the state government or the local council) and who to contact
 about problems like potholes.
 
-Currently covers the councils listed in `docs/data/areas.json`: Melbourne's north, east and
-west (see `COUNCILS` in `scripts/config.py`).
-
+The published site covers every council in Victoria once the "Build and publish" workflow has
+run (see "Publishing" below). This repository also holds map files for 19 councils around
+Melbourne (`COUNCILS` in `scripts/config.py`), for working on the site on your own computer.
 
 ## Folder structure
 
@@ -21,7 +21,9 @@ who-owns-that-road-/
       roads_<council>.geojson     roads with name and manager
       boundary_<council>.geojson  council outline
       parks_<council>.geojson     park, reserve and state forest outlines in the council, with manager
-      streets/<letter>.json       every named street and its suburb, for the search suggestions
+      outlines.geojson            every council's outline, simplified, in one small file
+      streets/<xx>.json           every named street and its suburb, for the search suggestions,
+                                  split by the first two letters of the street name
       areas.json                  which councils are built, data dates and sources
       contacts.json               contact details (edited by hand, checked by a person)
   scripts/               Python that turns raw government data into the files in docs/data
@@ -29,7 +31,10 @@ who-owns-that-road-/
     01_download.py       Downloads raw data into data/raw (roads, council, park and state forest boundaries, DTP roads)
     02_inspect.py        Prints the field names and values in the raw data
     03_build.py          Works out who manages each road, writes docs/data and data/review
+    04_check.py          Checks the built files; stops a bad build being published
     requirements.txt     Python packages needed
+  .github/workflows/
+    publish.yml          Builds all of Victoria each month and publishes the site
   data/
     raw/                 Downloads, exactly as received. Not committed (large, re-downloadable)
       councils/<council>/  roads, parks and state forests around one council
@@ -40,7 +45,7 @@ who-owns-that-road-/
 
 Why it's split this way: the website (`docs/`) only ever reads small finished files, so it
 can be hosted for free with no server. All the heavy lifting happens beforehand in
-`scripts/`, on your computer (or later in GitHub Actions). Raw data stays separate from
+`scripts/`, on GitHub's computers or yours. Raw data stays separate from
 processed data so you can always rebuild from scratch and see exactly what came from where.
 
 ## Rebuilding the data
@@ -57,7 +62,8 @@ python scripts/02_inspect.py      optional: check field names after a data refre
 python scripts/03_build.py        builds the map files for the same councils
 ```
 
-Then commit the changed files in `docs/data/` and `data/review/`.
+You only need this to work on the scripts or preview the site. The published map data is built
+by GitHub (see "Publishing"). Don't commit a statewide build: it's hundreds of MB.
 
 Both scripts take the same options for which councils to work on:
 
@@ -73,27 +79,13 @@ skipped, so if the government server goes down part way through, run the same co
 again and it carries on. A build only rewrites the councils you name; the others keep
 their existing map files.
 
-Rough sizes: one metro council is 10 to 40 MB of raw data and 1 to 4 MB of map files;
-a big rural council can be 100 MB raw and 5 MB of map files. **All of Victoria** is
-roughly several GB raw and an estimated 250 MB of map files [CONFIRM by running it].
-That's too much to commit to this repository on every refresh (see "Publishing all
-of Victoria" below).
+@@SIZES@@
 
-### Adding a council
+### Adding a council's contact details
 
-1. Add its name (as spelt in Vicmap's `lga_name`, e.g. `BANYULE`) to `COUNCILS` in
-   `scripts/config.py`, or name it with `--councils`. Run `01_download.py` then `03_build.py`.
-2. Add its contact details to `docs/data/contacts.json`, checked against the council's own
-   website. Until you do, the site says it doesn't have contact details for that council yet.
-3. Read `data/review/review_<council>.csv` and the build output before publishing.
-
-### Publishing all of Victoria
-
-The scripts can build every council, but the map files shouldn't then be committed to git:
-each monthly refresh would add hundreds of MB to the repository history, and GitHub
-recommends keeping a repository under 1 GB. The better set-up is a GitHub Actions workflow
-that downloads and builds the data on GitHub's machines and publishes the site straight to
-GitHub Pages, without committing the map files. Not set up yet.
+Every council is on the map, but only those in `docs/data/contacts.json` have contact details.
+For the rest, the site says it doesn't have them yet. Check details against the council's own
+website, add them to that file and merge to `main`. The site updates in a couple of minutes.
 
 ## How "who manages this road" is worked out
 
@@ -126,14 +118,38 @@ After editing `docs/js/app.js` or `docs/css/style.css`, change the `?v=...` on t
 `docs/index.html` (e.g. to today's date). Browsers keep files for up to 10 minutes, and without
 this a phone can load the new page with the old code.
 
-## Publishing on GitHub Pages
+## Publishing
 
-1. Merge this work into `main`.
-2. On GitHub: **Settings > Pages**. Under "Build and deployment", Source: **Deploy from a branch**.
-   Branch: **main**, folder: **/docs**. Save.
-3. After a minute or two the site appears at `https://<your-github-username>.github.io/who-owns-that-road-/`.
+The workflow in `.github/workflows/publish.yml` does it all:
 
-To undo: Settings > Pages > set the branch to **None**. Nothing else changes.
+- **Each month** (tries on the 2nd, 3rd and 4th, stops once one works): downloads all of Victoria,
+  builds the map files, checks them and publishes.
+- **When `docs/` changes on `main`**: publishes the new page or contacts with the map files from
+  the last build.
+- **By hand**: Actions tab > Build and publish > Run workflow.
+
+The map files aren't committed. The last good build, and the one before it, are kept on the
+`map-data` release. If a download or check fails, nothing is published and the site stays as it was.
+
+**One-off set-up:** Settings > Pages > Build and deployment > Source: **GitHub Actions**.
+
+**If a run fails**, open it on the Actions tab:
+
+- *Download all councils* failed: the government server is probably down. Run the workflow again
+  later. Councils already downloaded that month are kept.
+- *Check before publishing* failed: the run's summary says which council changed and by how much.
+  If the change is real, run it again with "Skip the comparison" ticked. The limits are at the top
+  of `scripts/04_check.py`.
+
+**To go back to the previous map data:** on the `map-data` release, download
+`site-data-previous.tar.gz`, rename it `site-data.tar.gz`, upload it over the current one, then run
+the workflow with "Download and build fresh map data" unticked.
+
+**To stop using the workflow:** set the Pages source back to **Deploy from a branch**, `main`,
+`/docs`. The site goes back to the 19 councils in the repository.
+
+GitHub switches off scheduled workflows in a public repository after 60 days without a commit.
+It emails you first, and the Actions tab has a button to switch it back on.
 
 ## Licence and attribution
 
