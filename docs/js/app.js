@@ -31,7 +31,7 @@
   // Visitor counter (GoatCounter, no cookies). This is the "yourcode" part of
   // https://yourcode.goatcounter.com. While it's empty nothing is counted or sent.
   // Set it back to "" to turn the counter off.
-  var GOATCOUNTER_CODE = "";
+  var GOATCOUNTER_CODE = "whoownsthatroad";
   // Only count the real site, not previews or copies.
   var LIVE_HOSTS = ["whoownsthatroad.com.au", "www.whoownsthatroad.com.au"];
 
