@@ -165,6 +165,9 @@
             layer.on("click", function (e) {
               currentPoint = { latlng: e.latlng, source: "map" };
               selectRoad(layer);
+              // On a phone the answer is below the map, often off the screen. Scroll only as
+              // far as needed to show the name and manager, so the map stays in view.
+              if (!isSideBySide()) resultEl.querySelector(".manager").scrollIntoView({ block: "nearest" });
             });
           }
         }).addTo(map);
@@ -1230,12 +1233,17 @@
     showAnswer();
   }
 
+  // Is the answer beside the map (computers) rather than below it (phones)?
+  // Must match the min-width in style.css that puts them side by side.
+  function isSideBySide() {
+    return window.matchMedia("(min-width: 900px)").matches;
+  }
+
   // Move to the answer after a shared link, search or "Use my location".
   // On its own, focus() centres the panel on the screen. On a phone the panel is taller
   // than the screen, so its middle was shown and the road name was off the top.
   function showAnswer() {
-    // Same width as the side-by-side layout in style.css, where focus() alone works well.
-    if (window.matchMedia("(min-width: 900px)").matches) { resultEl.focus(); return; }
+    if (isSideBySide()) { resultEl.focus(); return; }
     resultEl.focus({ preventScroll: true });
     resultEl.scrollIntoView({ block: "start" });
   }
