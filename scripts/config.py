@@ -113,6 +113,20 @@ TRACK_CLASS_CODES = ["7", "9"]   # always treated as tracks
 MINOR_CLASS_CODES = ["6"]        # unsealed -> track; sealed and unnamed -> lane
                                  # (laneways in built-up councils like Darebin)
 
+# Named, unsealed minor roads ("Smith Road", "Jones Lane") are often council roads,
+# so they're labelled "probably the council" instead of "probably not". Tested
+# Dec 2026 on the three rural councils with enough authority codes to check: the
+# council was recorded as manager for about 79% of their length in Southern
+# Grampians, 75% in Ararat and 59% in East Gippsland. Closer to towns it was lower:
+# 56% in Wodonga and 4% in Nillumbik (only 9 km there). Roads named "... Track" were
+# only about 20% overall, so names ending in these words don't count:
+TRACK_NAME_TYPES = ["TRACK", "TRAIL", "FIRETRAIL", "FIREBREAK", "FIRELINE", "BREAK", "WALK",
+                    "ACCESS"]    # ACCESS is a GUESS: too few coded examples to test
+# Only guess "probably" where fewer than this share of non-state segments have a
+# code. Above it, a blank code is itself a hint that the road isn't the council's.
+# Set to 0 to turn the "probably the council" label off.
+LIKELY_MAX_AUTH_COVERAGE = 0.1
+
 # A road that isn't a state road or a coded council road counts as a park road
 # when at least this share of its length lies inside a park or reserve.
 # (Public road reserves are normally cut out of park boundaries, so roads

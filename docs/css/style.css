@@ -92,6 +92,7 @@ a { color: #0b5cad; }
   border-left: 6px solid var(--council); background: #fdf0e1; }
 .result .manager.state { border-left-color: var(--state); background: #e6edf8; }
 .result .manager.unknown { border-left-color: var(--unknown); background: #ececec; }
+.result .manager.likely { border-left-style: dashed; }
 .result .manager.park { border-left-color: var(--park); background: #e5f2e6; }
 .result h3 { margin: 1.25rem 0 .25rem; font-size: 1.1rem; padding-top: .75rem; border-top: 1px solid #dde3ea; }
 .result dl { margin: .75rem 0 0; }
