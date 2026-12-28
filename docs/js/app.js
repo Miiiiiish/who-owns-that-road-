@@ -1227,7 +1227,17 @@
     }
     selectRoad(hit.layer, opts.exact ? opts.intro : opts.intro +
       "<p class='small'>Nearest road to that " + opts.what + ". If it's not the road you meant, tap the right one on the map.</p>");
-    resultEl.focus();
+    showAnswer();
+  }
+
+  // Move to the answer after a shared link, search or "Use my location".
+  // On its own, focus() centres the panel on the screen. On a phone the panel is taller
+  // than the screen, so its middle was shown and the road name was off the top.
+  function showAnswer() {
+    // Same width as the side-by-side layout in style.css, where focus() alone works well.
+    if (window.matchMedia("(min-width: 900px)").matches) { resultEl.focus(); return; }
+    resultEl.focus({ preventScroll: true });
+    resultEl.scrollIntoView({ block: "start" });
   }
 
   // ---------------------------------------------------------------- use my location
