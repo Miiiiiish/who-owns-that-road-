@@ -47,6 +47,11 @@
   var currentPoint = null;
 
   var resultEl = document.getElementById("result");
+  var START_HTML = resultEl.innerHTML;   // the "Search for an address or tap a road" message
+  var paneCloseBtn = document.getElementById("pane-close");
+
+  // Full-screen map with floating panels. Must match the media query in css/style.css.
+  var wideScreen = window.matchMedia("screen and (min-width: 900px) and (min-height: 560px)");
 
   // ---------------------------------------------------------------- map
   var map = L.map("map", { preferCanvas: true }).setView([-37.65, 145.2], 11);
@@ -54,6 +59,37 @@
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
+
+  // The floating panels cover part of the map on wide screens. This is the uncovered strip
+  // that matters, in pixels from the map's left edge, or null when nothing covers the map.
+  function clearStrip() {
+    if (!wideScreen.matches) return null;
+    return {
+      left: document.querySelector(".side").getBoundingClientRect().right,
+      right: document.getElementById("pane").getBoundingClientRect().left
+    };
+  }
+  var KEY_OPEN_MIN_HEIGHT = 800;   // window height in pixels
+  var EDGE_GAP = 80;   // keep a chosen point at least this far from a panel
+
+  // Put a point in the middle of the map, or on wide screens in the middle of the part
+  // to the left of the road details.
+  function centreOn(latlng, zoom) {
+    var strip = clearStrip();
+    if (strip) {
+      var x = Math.min(Math.max(strip.right / 2, strip.left + EDGE_GAP), strip.right - EDGE_GAP);
+      latlng = map.unproject(map.project(latlng, zoom).add([map.getSize().x / 2 - x, 0]), zoom);
+    }
+    map.setView(latlng, zoom);
+  }
+
+  // The road details grow when a road is tapped. If they would cover the tapped spot, slide the map left.
+  function keepInView(latlng) {
+    var strip = clearStrip();
+    if (!strip) return;
+    var over = map.latLngToContainerPoint(latlng).x - (strip.right - EDGE_GAP);
+    if (over > 0) map.panBy([over, 0]);
+  }
 
   // Canvas renderer with a generous tap tolerance, so thin lines are easy to hit on a phone.
   var renderer = L.canvas({ tolerance: 10 });
@@ -103,7 +139,14 @@
       var b = L.latLngBounds([]);
       areas.forEach(function (a) { b.extend(a.bounds); });
       // No animation, so the zoom check below sees the final zoom level.
-      if (b.isValid()) map.fitBounds(b, { animate: false });
+      if (b.isValid()) {
+        var strip = clearStrip();
+        map.fitBounds(b, {
+          animate: false,
+          paddingTopLeft: [strip ? strip.left : 0, 0],
+          paddingBottomRight: [strip ? map.getSize().x - strip.right : 0, 0]
+        });
+      }
       map.on("moveend", loadVisibleRoads);
       loadVisibleRoads();
       openRoadLink();
@@ -165,6 +208,10 @@
             layer.on("click", function (e) {
               currentPoint = { latlng: e.latlng, source: "map" };
               selectRoad(layer);
+              keepInView(e.latlng);
+              // On a phone the answer is below the map, often off the screen. Scroll only as
+              // far as needed to show the name and manager, so the map stays in view.
+              if (!isSideBySide()) resultEl.querySelector(".manager").scrollIntoView({ block: "nearest" });
             });
           }
         }).addTo(map);
@@ -229,6 +276,17 @@
     div.hidden = !text;
   }
 
+  // On wide screens the search panel covers the map's top left corner, so the zoom buttons
+  // move to the bottom right and the note to the top (style.css keeps both clear of the panels).
+  function placeControls() {
+    map.zoomControl.setPosition(wideScreen.matches ? "bottomright" : "topleft");
+    zoomHint.setPosition(wideScreen.matches ? "topleft" : "bottomleft");
+  }
+  placeControls();
+  // addListener: older Safari doesn't have addEventListener here.
+  if (wideScreen.addEventListener) wideScreen.addEventListener("change", placeControls);
+  else wideScreen.addListener(placeControls);
+
   function showDataDate(meta) {
     var el = document.getElementById("data-date");
     if (meta.data_downloaded_at) {
@@ -246,6 +304,57 @@
 
   function setResult(html) {
     resultEl.innerHTML = html;
+    resultEl.scrollTop = 0;
+    paneCloseBtn.hidden = true;   // selectRoad shows it again
+    closeAbout();                 // the answer goes where "About" was
+  }
+
+  // ---------------------------------------------------------------- floating panels (wide screens)
+  // "About" holds the sharing buttons, disclaimer, sources and privacy notes. On phones it's
+  // simply the bottom of the page, always showing, and these functions make no difference.
+  var aboutEl = document.getElementById("about");
+  var aboutBtn = document.getElementById("about-open");
+  var aboutOpener = null;   // what to go back to when it closes
+
+  function openAbout(opener) {
+    aboutOpener = opener;
+    document.body.classList.add("about-showing");
+    aboutBtn.setAttribute("aria-expanded", "true");
+    aboutEl.scrollTop = 0;
+  }
+  function closeAbout() {
+    document.body.classList.remove("about-showing");
+    aboutBtn.setAttribute("aria-expanded", "false");
+  }
+  function closeAboutAndReturn() {
+    closeAbout();
+    if (aboutOpener) aboutOpener.focus();
+  }
+  aboutBtn.addEventListener("click", function () {
+    if (document.body.classList.contains("about-showing")) { closeAbout(); return; }
+    openAbout(aboutBtn);
+    aboutEl.focus();
+  });
+  document.getElementById("about-close").addEventListener("click", closeAboutAndReturn);
+  aboutEl.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && wideScreen.matches) closeAboutAndReturn();
+  });
+
+  // Closing the road details also unselects the road and removes its link and marker.
+  paneCloseBtn.addEventListener("click", function () {
+    if (selectedLayer) selectedLayer.setStyle(styleFor(selectedLayer.feature));
+    selectedLayer = null;
+    currentPoint = null;
+    if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
+    if (accuracyCircle) { map.removeLayer(accuracyCircle); accuracyCircle = null; }
+    setRoadHash("");
+    setResult(START_HTML);
+    input.focus();
+  });
+
+  // Start with the map key folded away where it would run into the search panel.
+  if (wideScreen.matches && window.innerHeight < KEY_OPEN_MIN_HEIGHT) {
+    document.getElementById("legend-details").open = false;
   }
 
   function coffeeLink() {
@@ -745,6 +854,7 @@
     layer.bringToFront();
     showRoad(layer.feature.properties, intro);
     addShare(layer);
+    paneCloseBtn.hidden = false;
   }
 
   // ---------------------------------------------------------------- sharing a road
@@ -845,6 +955,7 @@
       });
     }
     function showSection() {
+      openAbout(top);
       el("share-site").scrollIntoView();
       el("share-site").focus({ preventScroll: true });
     }
@@ -1180,7 +1291,7 @@
         radius: opts.accuracy, color: "#0b5cad", weight: 1, fillOpacity: 0.1, interactive: false
       }).addTo(map);
     }
-    map.setView(latlng, 17);
+    centreOn(latlng, 17);
 
     // Load every council within about 500 m. The outlines are rough until a council's
     // roads load, and a boundary road can fall just outside every one of them.
@@ -1227,7 +1338,22 @@
     }
     selectRoad(hit.layer, opts.exact ? opts.intro : opts.intro +
       "<p class='small'>Nearest road to that " + opts.what + ". If it's not the road you meant, tap the right one on the map.</p>");
-    resultEl.focus();
+    showAnswer();
+  }
+
+  // Is the answer beside the map (computers) rather than below it (phones)?
+  // Must match the min-width in style.css that puts them side by side.
+  function isSideBySide() {
+    return window.matchMedia("(min-width: 900px)").matches;
+  }
+
+  // Move to the answer after a shared link, search or "Use my location".
+  // On its own, focus() centres the panel on the screen. On a phone the panel is taller
+  // than the screen, so its middle was shown and the road name was off the top.
+  function showAnswer() {
+    if (isSideBySide()) { resultEl.focus(); return; }
+    resultEl.focus({ preventScroll: true });
+    resultEl.scrollIntoView({ block: "start" });
   }
 
   // ---------------------------------------------------------------- use my location
