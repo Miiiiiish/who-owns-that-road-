@@ -14,6 +14,8 @@ Melbourne (`COUNCILS` in `scripts/config.py`), for working on the site on your o
 who-owns-that-road-/
   docs/                  The website. GitHub Pages publishes this folder as-is.
     index.html           The page
+    sitemap.xml          List of pages for search engines (add any new page here)
+    robots.txt           Tells search engines they may read the site, and where the sitemap is
     css/style.css        Look and layout
     img/share-preview.png  Picture shown when a link is shared on Facebook, Messenger, etc.
     js/app.js            Map, search and "who manages this road" logic
