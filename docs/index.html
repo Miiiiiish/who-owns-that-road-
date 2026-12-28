@@ -23,11 +23,15 @@
   <meta name="theme-color" content="#16386f">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v=... makes browsers fetch the new file after an update. Change it whenever app.js or style.css changes. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-28j">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-28l">
 </head>
-<body>
+<!-- map-page: switches on the full-screen layout in style.css (wide screens only).
+     The council pages share style.css but don't have this class, so they aren't affected. -->
+<body class="map-page">
   <a class="skip-link" href="#result">Skip to result</a>
 
+  <!-- On wide screens this is the floating panel at the top left. On phones it's the top of the page. -->
+  <div class="side">
   <header class="site-header">
     <div class="wrap">
       <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#ffbf47"/><path d="M11 4 5 28M21 4l6 24" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 5v4M16 13v5M16 22v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/></svg> Who Owns That Road?</h1>
@@ -42,7 +46,6 @@
     </div>
   </header>
 
-  <main>
     <form id="search-form" class="search card" role="search">
       <label for="address">Search for a street or address</label>
       <p id="address-help" class="hint tight">Start typing a street name, then pick the right suburb from the list.</p>
@@ -63,17 +66,28 @@
       </div>
     </form>
 
+    <!-- Wide screens only: on phones all of this is further down the page. -->
+    <p class="side-foot">This site is a guide only.
+      <button type="button" id="about-open" class="link-button" aria-expanded="false" aria-controls="about">About, privacy and data sources</button></p>
+  </div>
+
+  <main>
     <div class="layout">
       <div id="map" role="region" aria-label="Map of roads coloured by who manages them"></div>
 
-      <section id="result" class="result" aria-live="polite" tabindex="-1">
-        <h2>Road details</h2>
-        <p>Search for an address or tap a road to see who manages it.</p>
-      </section>
+      <!-- On wide screens .pane floats over the right of the map and scrolls by itself. -->
+      <div id="pane" class="pane">
+        <button type="button" id="pane-close" class="close-button" aria-label="Close road details" hidden>&times;</button>
+        <section id="result" class="result" aria-live="polite" tabindex="-1">
+          <h2>Road details</h2>
+          <p>Search for an address or tap a road to see who manages it.</p>
+        </section>
+      </div>
     </div>
 
     <section class="legend card" aria-labelledby="legend-title">
-      <h2 id="legend-title">Map key</h2>
+      <details id="legend-details" open>
+      <summary><h2 id="legend-title">Map key</h2></summary>
       <div class="keys">
       <span class="key"><span class="swatch state"></span> State road (Department of Transport and Planning)</span>
       <span class="key"><span class="swatch council"></span> Council road</span>
@@ -83,7 +97,13 @@
       <span class="key"><span class="swatch unknown"></span> Not on the public road lists (often park tracks or private roads)</span>
       <span class="key"><span class="swatch boundary"></span> Council boundary</span>
       </div>
+      </details>
     </section>
+  </main>
+
+  <!-- On wide screens this opens in place of the road details. On phones it's the bottom of the page. -->
+  <div id="about" class="about" role="region" aria-label="About this site" tabindex="-1">
+    <button type="button" id="about-close" class="close-button" aria-label="Close about this site">&times;</button>
 
     <!-- Plain links, so Facebook and WhatsApp get nothing unless someone taps one. -->
     <section id="share-site" class="share-site card" aria-labelledby="share-site-title" tabindex="-1">
@@ -98,7 +118,6 @@
       </div>
       <p id="site-share-status" class="small" aria-live="polite"></p>
     </section>
-  </main>
 
   <footer class="site-footer">
     <!-- Filled in and shown by js/app.js once COFFEE_URL is set there -->
@@ -142,8 +161,9 @@
     <p class="small">State-managed roads are worked out by matching DTP Managed Roads against Vicmap road lines,
       so a short section near an intersection can occasionally be shown wrongly.</p>
   </footer>
+  </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/app.js?v=2026-12-28j"></script>
+  <script src="js/app.js?v=2026-12-28l"></script>
 </body>
 </html>
