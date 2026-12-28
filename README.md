@@ -16,6 +16,7 @@ who-owns-that-road-/
     index.html           The page
     css/style.css        Look and layout
     js/app.js            Map, search and "who manages this road" logic
+    vendor/goatcounter/  Copy of the GoatCounter visitor counter script (count.js v5)
     vendor/leaflet/      Copy of the Leaflet map library (v1.9.4), so we don't rely on a CDN
     data/                Small, map-ready files the website loads
       roads_<council>.geojson     roads with name and manager
@@ -165,4 +166,4 @@ It emails you first, and the Actions tab has a button to switch it back on.
 
 ## Licence and attribution
 
-Data: © State of Victoria, CC BY 4.0. See `DATA_SOURCES.md`. Leaflet: BSD 2-Clause (see `docs/vendor/leaflet/LICENSE`).
+Data: © State of Victoria, CC BY 4.0. See `DATA_SOURCES.md`. Leaflet: BSD 2-Clause (see `docs/vendor/leaflet/LICENSE`). GoatCounter count.js: ISC.
