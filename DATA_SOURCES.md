@@ -64,6 +64,28 @@ Checked 17 December 2026 by downloading each dataset and reading its catalogue r
 
 ## 6. Contacts (`docs/data/contacts.json`)
 
+**Main source for the 60 councils added on 28 Dec 2026:** Local Government Victoria's "Victorian Local
+Government Contacts - December 2026" spreadsheet (updated 15 Dec 2026), linked from
+https://www.vic.gov.au/local-government-contacts-and-information. It gives each council's phone and email.
+Its phone numbers match 18 of the 19 councils added earlier (Hobsons Bay differs), and its emails match except Murrindindi.
+
+After-hours arrangements and contact page links came from web searches of each council's own website. The pages
+weren't opened directly, so all 60 are `verified: false` until a person checks them. Points to check:
+
+- Council website used instead of the spreadsheet's number (spreadsheet number in brackets): Moyne (03 5568 0555),
+  Strathbogie (03 5795 0000), Towong (02 6071 5100), Indigo (03 5728 8000).
+- Greater Geelong: email is from a notice on the council's site; the spreadsheet has COGGRecords@geelongcity.vic.gov.au.
+- After hours left blank because none was confirmed: Alpine, Bass Coast, Greater Bendigo, Greater Shepparton, Queenscliffe.
+- After hours left blank because the council's own pages disagree: Gannawarra (0409 022 920 or the main number),
+  Hindmarsh roads (0467 150 141 or 0428 322 835).
+- Separate after-hours numbers to double-check: Hepburn, Pyrenees, Swan Hill, Wangaratta (other pages give the main
+  number), Yarriambiack.
+- Port Phillip: the spreadsheet says it has no general email. Boroondara: the spreadsheet lists
+  boroondara@boroondara.vic.gov.au (not added, because that entry was confirmed by hand without an email).
+- Melton and Maribyrnong: emails added from the spreadsheet.
+
+Earlier entries:
+
 Entered from search results of the official sites. **Not yet checked by a person on the live pages**,
 so `verified` is `false` and the site shows a warning.
 
