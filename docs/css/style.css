@@ -117,6 +117,8 @@ a { color: #0b5cad; }
 .swatch.parkarea { height: .9rem; background: rgba(76,175,80,.18); border: 1px solid rgba(46,125,50,.4); }
 .swatch.boundary { height: 3px; background: #6a3d9a; opacity: .5; }
 
+.result .coffee { margin: 1.25rem 0 0; padding-top: .75rem; border-top: 1px solid #dde3ea; }
+
 .site-footer { border-top: 1px solid #ddd; padding-bottom: 2rem; font-size: .95rem; }
 .site-footer h2 { font-size: 1.1rem; margin: 1.25rem 0 .25rem; }
 .small { color: var(--muted); font-size: .9rem; }

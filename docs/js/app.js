@@ -24,6 +24,10 @@
   // Rough box around Victoria (west, north, east, south) so searches stay in Victoria.
   var VIC_VIEWBOX = "140.9,-33.9,150.1,-39.3";
 
+  // Tip page address, e.g. "https://ko-fi.com/yourname". While this is empty, the
+  // coffee links stay hidden everywhere. Set it back to "" to turn them off.
+  var COFFEE_URL = "";
+
   var areas = [];      // [{ slug, boundary (GeoJSON), bounds, roadsLayer (null until loaded) }]
   var contacts = null;
   var selectedLayer = null;
@@ -233,6 +237,24 @@
     resultEl.innerHTML = html;
   }
 
+  function coffeeLink() {
+    return "<a href='" + esc(COFFEE_URL) + "' target='_blank' rel='noopener'>Buy me a coffee</a>";
+  }
+
+  // A finished road answer, with the coffee link at the very end so it never gets
+  // between someone and the contact details. Loading and error messages use setResult.
+  function setRoadResult(html) {
+    setResult(html + (COFFEE_URL
+      ? "<p class='coffee'>Did this help? This site is free to use. " + coffeeLink() + " to help keep it running.</p>"
+      : ""));
+  }
+
+  if (COFFEE_URL) {
+    var coffeeFooter = document.getElementById("coffee-footer");
+    coffeeFooter.innerHTML = "This site is free to use. " + coffeeLink() + " to help keep it running.";
+    coffeeFooter.hidden = false;
+  }
+
   // "WARRANDYTE STATE PARK" or "Warrandyte State Park" -> "Warrandyte State Park"
   function titleCase(s) {
     if (s !== s.toUpperCase()) return s;
@@ -349,7 +371,7 @@
         ? "<p class='notice'>This looks like an ordinary street, so it may be managed by the council rather than " +
           "the park. If in doubt, contact " + esc(councilName(props._area)) + " and they can redirect you.</p>"
         : "";
-      setResult(head +
+      setRoadResult(head +
         "<p class='manager park'>Managed by: " + esc(pmName) + "</p>" +
         "<p>This road is inside <strong>" + esc(titleCase(props.park)) + "</strong>, which is managed by " +
         esc(mgr) + ". " + (props.park_mgr === "Committee of Management"
@@ -369,7 +391,7 @@
     }
 
     if (props.manager === "unknown" && props.why === "freeway") {
-      setResult(head +
+      setRoadResult(head +
         "<p class='manager unknown'>Managed by: " + esc(UNKNOWN_TEXT.freeway.title) + "</p>" +
         "<p>" + esc(UNKNOWN_TEXT.freeway.body) + "</p>" +
         "<h3>Who to contact</h3>" + contactHtml(contacts.state) + reportHtml(contacts.state));
@@ -378,7 +400,7 @@
     }
 
     if (props.manager === "unknown") {
-      setResult(head +
+      setRoadResult(head +
         "<p class='manager " + (PROBABLY_COUNCIL[props.why] ? "likely" : "unknown") + "'>Managed by: " +
         esc(UNKNOWN_TEXT[props.why] ? UNKNOWN_TEXT[props.why].title
           : "not on the public road lists we use") + "</p>" +
@@ -407,7 +429,7 @@
       unsure = "<p class='notice'>This section is close to where state and council roads meet, so it may be shown wrongly. " +
         "If in doubt, contact the council and they can redirect you.</p>";
     }
-    setResult(head +
+    setRoadResult(head +
       "<p class='manager " + (isState ? "state" : "council") + "'>Managed by: " + esc(whoName) + "</p>" +
       unsure +
       "<h3>Who to contact</h3>" + contactHtml(who) +
