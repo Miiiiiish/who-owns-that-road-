@@ -23,9 +23,9 @@
   <meta name="theme-color" content="#16386f">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <!-- ?v=... makes browsers fetch the new file after an update. Change it whenever app.js or style.css changes. -->
-  <link rel="stylesheet" href="css/style.css?v=2026-12-28j">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-28k">
 </head>
-<body>
+<body class="home">
   <a class="skip-link" href="#result">Skip to result</a>
 
   <header class="site-header">
@@ -33,16 +33,22 @@
       <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#ffbf47"/><path d="M11 4 5 28M21 4l6 24" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 5v4M16 13v5M16 22v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/></svg> Who Owns That Road?</h1>
       <p class="tagline">Find out who manages a road in Victoria and who to contact about problems like potholes.</p>
       <button type="button" id="share-top" class="share-top" hidden>Share this site</button>
+      <a class="about-link" href="#about">Important info and sources</a>
       <details class="coverage">
         <summary>Covers <span id="coverage-count">these</span> Victorian councils</summary>
+        <div class="coverage-panel">
         <p id="coverage-list">loading…</p>
         <!-- councils/ is made by scripts/05_council_pages.py when the site is published -->
         <p><a href="councils/">Who manages roads in each council area</a></p>
+        </div>
       </details>
     </div>
   </header>
 
   <main>
+    <!-- On a computer this block fills the window: the map is the background and the search,
+         map key and road details float over it. On a phone they stack as before. -->
+    <div class="stage" id="stage">
     <form id="search-form" class="search card" role="search">
       <label for="address">Search for a street or address</label>
       <p id="address-help" class="hint tight">Start typing a street name, then pick the right suburb from the list.</p>
@@ -72,8 +78,8 @@
       </section>
     </div>
 
-    <section class="legend card" aria-labelledby="legend-title">
-      <h2 id="legend-title">Map key</h2>
+    <details class="legend card" id="legend" open>
+      <summary><h2>Map key</h2></summary>
       <div class="keys">
       <span class="key"><span class="swatch state"></span> State road (Department of Transport and Planning)</span>
       <span class="key"><span class="swatch council"></span> Council road</span>
@@ -83,7 +89,8 @@
       <span class="key"><span class="swatch unknown"></span> Not on the public road lists (often park tracks or private roads)</span>
       <span class="key"><span class="swatch boundary"></span> Council boundary</span>
       </div>
-    </section>
+    </details>
+    </div>
 
     <!-- Plain links, so Facebook and WhatsApp get nothing unless someone taps one. -->
     <section id="share-site" class="share-site card" aria-labelledby="share-site-title" tabindex="-1">
@@ -100,7 +107,7 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="about" tabindex="-1">
     <!-- Filled in and shown by js/app.js once COFFEE_URL is set there -->
     <p id="coffee-footer" hidden></p>
     <h2>Important</h2>
@@ -144,6 +151,6 @@
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/app.js?v=2026-12-28j"></script>
+  <script src="js/app.js?v=2026-12-28k"></script>
 </body>
 </html>

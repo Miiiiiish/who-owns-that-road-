@@ -55,6 +55,38 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
 
+  // On a computer the map fills the window and the road details float over its right side
+  // (the same 900px width is used in css/style.css; change both together).
+  var wideScreen = window.matchMedia("(min-width: 900px)");
+  function placeZoomButtons() {   // the search box sits where the buttons normally go
+    map.zoomControl.setPosition(wideScreen.matches ? "bottomright" : "topleft");
+  }
+  placeZoomButtons();
+  if (wideScreen.addEventListener) wideScreen.addEventListener("change", placeZoomButtons);
+  // Start with the map key folded up if it would crowd a smaller computer screen.
+  if (wideScreen.matches && (window.innerWidth < 1200 || window.innerHeight < 760)) {
+    document.getElementById("legend").open = false;
+  }
+
+  // How much of the map's right side the road details cover, in pixels (0 on a phone).
+  function coveredRight() {
+    if (!wideScreen.matches) return 0;
+    return Math.max(0, map.getContainer().getBoundingClientRect().right - resultEl.getBoundingClientRect().left);
+  }
+
+  // Go to a point, putting it in the middle of the part of the map you can see,
+  // so it lands to the left of the road details instead of behind them.
+  function showPoint(latlng, zoom) {
+    var right = coveredRight(), down = 0;
+    if (wideScreen.matches) {
+      // On a small window the middle can sit under the search box, so move the point below it.
+      var box = map.getContainer().getBoundingClientRect(), search = document.getElementById("search-form").getBoundingClientRect();
+      if (box.left + (box.width - right) / 2 < search.right + 20) down = (search.bottom - box.top) / 2;
+    }
+    var centre = map.project(latlng, zoom).add([right / 2, -down]);
+    map.setView(map.unproject(centre, zoom), zoom);
+  }
+
   // Canvas renderer with a generous tap tolerance, so thin lines are easy to hit on a phone.
   var renderer = L.canvas({ tolerance: 10 });
 
@@ -103,7 +135,7 @@
       var b = L.latLngBounds([]);
       areas.forEach(function (a) { b.extend(a.bounds); });
       // No animation, so the zoom check below sees the final zoom level.
-      if (b.isValid()) map.fitBounds(b, { animate: false });
+      if (b.isValid()) map.fitBounds(b, { animate: false, paddingBottomRight: [coveredRight(), 0] });
       map.on("moveend", loadVisibleRoads);
       loadVisibleRoads();
       openRoadLink();
@@ -246,6 +278,7 @@
 
   function setResult(html) {
     resultEl.innerHTML = html;
+    resultEl.scrollTop = 0;   // the floating panel scrolls by itself: start each answer at the top
   }
 
   function coffeeLink() {
@@ -826,6 +859,13 @@
     });
   }
 
+  // Scroll to the notes without changing the address, so a selected road keeps its link.
+  document.querySelector(".about-link").addEventListener("click", function (e) {
+    e.preventDefault();
+    document.getElementById("about").scrollIntoView();
+    document.getElementById("about").focus({ preventScroll: true });
+  });
+
   // "Share this site": always the home page, whatever road is selected.
   (function () {
     var SITE_URL = "https://whoownsthatroad.com.au/";
@@ -1180,7 +1220,7 @@
         radius: opts.accuracy, color: "#0b5cad", weight: 1, fillOpacity: 0.1, interactive: false
       }).addTo(map);
     }
-    map.setView(latlng, 17);
+    showPoint(latlng, 17);
 
     // Load every council within about 500 m. The outlines are rough until a council's
     // roads load, and a boundary road can fall just outside every one of them.
