@@ -28,6 +28,13 @@
   // coffee links stay hidden everywhere. Set it back to "" to turn them off.
   var COFFEE_URL = "https://ko-fi.com/dexgreen";
 
+  // Visitor counter (GoatCounter, no cookies). This is the "yourcode" part of
+  // https://yourcode.goatcounter.com. While it's empty nothing is counted or sent.
+  // Set it back to "" to turn the counter off.
+  var GOATCOUNTER_CODE = "";
+  // Only count the real site, not previews or copies.
+  var LIVE_HOSTS = ["whoownsthatroad.com.au", "www.whoownsthatroad.com.au"];
+
   var areas = [];      // [{ slug, boundary (GeoJSON), bounds, roadsLayer (null until loaded) }]
   var contacts = null;
   var selectedLayer = null;
@@ -253,6 +260,21 @@
     var coffeeFooter = document.getElementById("coffee-footer");
     coffeeFooter.innerHTML = "This site is free to use. " + coffeeLink() + " to help keep it running.";
     coffeeFooter.hidden = false;
+  }
+
+  // ---------------------------------------------------------------- visitor counter
+  // Counts one visit when the page opens. Searches, roads and locations are never sent:
+  // the page name is fixed as "/", and nothing else in this file talks to the counter.
+  if (GOATCOUNTER_CODE) {
+    document.getElementById("counter-note").hidden = false;
+    if (LIVE_HOSTS.indexOf(location.hostname) !== -1) {
+      window.goatcounter = { path: "/", no_events: true };
+      var counter = document.createElement("script");
+      counter.async = true;
+      counter.src = "vendor/goatcounter/count.js";
+      counter.setAttribute("data-goatcounter", "https://" + GOATCOUNTER_CODE + ".goatcounter.com/count");
+      document.body.appendChild(counter);
+    }
   }
 
   // "WARRANDYTE STATE PARK" or "Warrandyte State Park" -> "Warrandyte State Park"
