@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Trial council pages made by scripts/05_council_pages.py. Not published yet.
+docs/councils/

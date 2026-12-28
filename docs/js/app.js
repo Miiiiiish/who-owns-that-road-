@@ -861,8 +861,15 @@
     });
   })();
 
-  // If the page was opened with a road link, show that road.
+  // If the page was opened with a road link, show that road. "#search=main road eltham"
+  // (used by the council pages) fills in the search box and lists the matching streets.
   function openRoadLink() {
+    if (location.hash.indexOf("#search=") === 0) {
+      try { input.value = decodeURIComponent(location.hash.slice(8)); } catch (e) { return; }
+      input.focus();
+      updateList();
+      return;
+    }
     var m = /^#road=(-?\d{1,2}(?:\.\d+)?),(\d{1,3}(?:\.\d+)?)$/.exec(location.hash.replace(/%2C/i, ","));
     if (!m || +m[1] < -90 || +m[2] > 180) return;
     handlePoint(L.latLng(+m[1], +m[2]), {
