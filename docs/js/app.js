@@ -899,6 +899,22 @@
     top.addEventListener("click", canShare ? openShareMenu : showSection);
     share.hidden = !canShare;
     share.addEventListener("click", openShareMenu);
+
+    // On phones Facebook's share link often doesn't work: the Facebook app can take over the link
+    // and then show no post. The phone's own Share menu does open the app, so use that instead.
+    // Only the address is sent, because some apps drop it when text comes with it (the Facebook
+    // post gets its picture and wording from the page). Computers keep the ordinary link.
+    var facebook = el("site-facebook");
+    if (canShare) {
+      facebook.addEventListener("click", function (e) {
+        e.preventDefault();
+        status.innerHTML = "Choose Facebook in the Share menu. Not listed? <a href='" + esc(facebook.href) +
+          "' target='_blank' rel='noopener'>Open Facebook's website</a> instead.";
+        navigator.share({ url: SITE_URL }).catch(function (err) {
+          if (err.name !== "AbortError") location.href = facebook.href;
+        });
+      });
+    }
     copy.hidden = false;
     copy.addEventListener("click", function () {
       copyText(SITE_URL).then(function () { status.textContent = "Link copied."; },
